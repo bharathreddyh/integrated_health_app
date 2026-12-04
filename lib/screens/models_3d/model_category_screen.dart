@@ -567,11 +567,14 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 4,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                // Responsive: columns adapt to width, each card ~stays this wide,
+                // so cards never shrink too small to fit their content (which
+                // caused "BOTTOM OVERFLOWED" when the window was resized small).
+                maxCrossAxisExtent: 240,
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 14,
-                childAspectRatio: 1.15,
+                childAspectRatio: 0.92,
               ),
               itemCount: models.length,
               itemBuilder: (context, modelIndex) {
@@ -686,7 +689,7 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
               ),
             ],
           ),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -696,8 +699,8 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
