@@ -27,6 +27,7 @@ class _AssetDownloadScreenState extends State<AssetDownloadScreen> {
   bool _isDownloading = false;
   bool _downloadFinished = false;
   String? _currentlyDownloading;
+  DownloadStatus? _currentStatus; // live speed/ETA for the active download
 
   @override
   void initState() {
@@ -86,6 +87,47 @@ class _AssetDownloadScreenState extends State<AssetDownloadScreen> {
       return;
     }
 
+    // If any selected system has an interrupted (partial) download, ask whether
+    // to resume from where it stopped or start over.
+    bool anyPartial = false;
+    for (final s in systemsToDownload) {
+      if (await _service.systemHasPartialDownload(s)) {
+        anyPartial = true;
+        break;
+      }
+    }
+    if (anyPartial && mounted) {
+      final resume = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: const Color(0xFF141E38),
+          title: const Text('Resume download?',
+              style: TextStyle(color: Colors.white)),
+          content: const Text(
+            'A previous download was interrupted. Continue from where it left '
+            'off, or start over from the beginning?',
+            style: TextStyle(color: Color(0xFF94A3B8)),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Start over'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Resume'),
+            ),
+          ],
+        ),
+      );
+      if (resume == null) return; // dismissed — do nothing
+      if (resume == false) {
+        for (final s in systemsToDownload) {
+          await _service.clearPartialDownloads(s);
+        }
+      }
+    }
+
     if (mounted) setState(() {
       _isDownloading = true;
       _downloadFinished = false;
@@ -102,10 +144,36 @@ class _AssetDownloadScreenState extends State<AssetDownloadScreen> {
               setState(() => _downloadProgress[systemId] = progress);
             }
           },
+          onStatus: (status) {
+            if (mounted) setState(() => _currentStatus = status);
+          },
         );
         if (mounted) {
           setState(() => _downloadComplete[systemId] = true);
         }
+      } on DownloadNetworkException catch (e) {
+        // Internet dropped — stop, keep partial files, offer resume later.
+        if (mounted) {
+          setState(() {
+            _isDownloading = false;
+            _currentlyDownloading = null;
+            _currentStatus = null;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.wifi_off, color: Colors.white),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(e.message)),
+                ],
+              ),
+              backgroundColor: Colors.red.shade700,
+              duration: const Duration(seconds: 6),
+            ),
+          );
+        }
+        return; // stop the whole download; user can resume from where it stopped
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -121,6 +189,7 @@ class _AssetDownloadScreenState extends State<AssetDownloadScreen> {
     if (mounted) setState(() {
       _isDownloading = false;
       _currentlyDownloading = null;
+      _currentStatus = null;
       _downloadFinished = true;
     });
 
@@ -563,13 +632,27 @@ class _AssetDownloadScreenState extends State<AssetDownloadScreen> {
                                             backgroundColor: Colors.grey[200],
                                           ),
                                           const SizedBox(height: 4),
-                                          Text(
-                                            '${(progress * 100).toStringAsFixed(0)}%',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              color: Colors.grey[600],
-                                            ),
-                                          ),
+                                          Builder(builder: (_) {
+                                            final st = _currentStatus;
+                                            final parts = <String>[
+                                              '${(progress * 100).toStringAsFixed(0)}%',
+                                            ];
+                                            if (st != null) {
+                                              if (st.speedText.isNotEmpty) {
+                                                parts.add(st.speedText);
+                                              }
+                                              if (st.etaText.isNotEmpty) {
+                                                parts.add('${st.etaText} left');
+                                              }
+                                            }
+                                            return Text(
+                                              parts.join('  •  '),
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.grey[600],
+                                              ),
+                                            );
+                                          }),
                                         ],
                                       ],
                                     ),

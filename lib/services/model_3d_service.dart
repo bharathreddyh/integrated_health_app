@@ -50,6 +50,54 @@ class AssetInfo {
   }
 }
 
+/// Live status of an in-progress download, including speed and ETA.
+class DownloadStatus {
+  final double progress; // 0.0 .. 1.0
+  final int receivedBytes;
+  final int totalBytes;
+  final double bytesPerSecond; // current download speed
+  final Duration? eta; // estimated time remaining (null if unknown)
+
+  const DownloadStatus({
+    required this.progress,
+    required this.receivedBytes,
+    required this.totalBytes,
+    required this.bytesPerSecond,
+    this.eta,
+  });
+
+  /// "~12s", "~1m 20s", or "" when unknown.
+  String get etaText {
+    final e = eta;
+    if (e == null) return '';
+    final s = e.inSeconds;
+    if (s < 1) return '<1s';
+    if (s < 60) return '~${s}s';
+    final m = s ~/ 60;
+    final rem = s % 60;
+    return rem == 0 ? '~${m}m' : '~${m}m ${rem}s';
+  }
+
+  /// "1.4 MB/s" or "" when unknown.
+  String get speedText {
+    if (bytesPerSecond <= 0) return '';
+    final mbps = bytesPerSecond / (1024 * 1024);
+    if (mbps >= 0.1) return '${mbps.toStringAsFixed(1)} MB/s';
+    final kbps = bytesPerSecond / 1024;
+    return '${kbps.toStringAsFixed(0)} KB/s';
+  }
+}
+
+/// Thrown when the network drops mid-download. The partial (.part) file is
+/// preserved so the next attempt resumes instead of restarting.
+class DownloadNetworkException implements Exception {
+  final String message;
+  DownloadNetworkException([this.message =
+      'Internet connection lost. Reconnect and tap retry to continue.']);
+  @override
+  String toString() => message;
+}
+
 /// A medical system with its downloadable assets.
 class SystemAssetGroup {
   final String systemId;
@@ -894,6 +942,7 @@ class Model3DService {
   Future<String> downloadAsset(
     AssetInfo asset, {
     ValueChanged<double>? onProgress,
+    ValueChanged<DownloadStatus>? onStatus,
   }) async {
     // Check cache first
     final cached = await getCachedPath(asset.id, ext: asset.fileExtension);
@@ -904,7 +953,7 @@ class Model3DService {
 
     // Try direct HTTP with the embedded token URL first (fastest, no auth round-trip)
     try {
-      return await _downloadViaHttp(asset, onProgress: onProgress);
+      return await _downloadViaHttp(asset, onProgress: onProgress, onStatus: onStatus);
     } on _HttpAuthError {
       // Token was revoked or storage rules require SDK auth — fall through to SDK
     }
@@ -912,6 +961,34 @@ class Model3DService {
     // Fall back: authenticated Firebase Storage SDK download
     await _ensureAuth();
     return await _downloadViaSdk(asset, onProgress: onProgress);
+  }
+
+  /// True if a partially-downloaded (.part) file exists for this asset — i.e.
+  /// a previous download was interrupted and can be resumed.
+  Future<bool> hasPartialDownload(AssetInfo asset) async {
+    final file = await _localFile(asset.id, asset.fileExtension);
+    return File('${file.path}.part').exists();
+  }
+
+  /// True if any asset in the system has a resumable partial download.
+  Future<bool> systemHasPartialDownload(String systemId) async {
+    final group = systemAssets.firstWhere((s) => s.systemId == systemId);
+    for (final a in group.assets) {
+      if (await hasPartialDownload(a)) return true;
+    }
+    return false;
+  }
+
+  /// Delete partial (.part) files so a download starts over from zero.
+  Future<void> clearPartialDownloads(String systemId) async {
+    final group = systemAssets.firstWhere((s) => s.systemId == systemId);
+    for (final a in group.assets) {
+      final file = await _localFile(a.id, a.fileExtension);
+      final part = File('${file.path}.part');
+      if (await part.exists()) {
+        await part.delete().catchError((_) => part);
+      }
+    }
   }
 
   /// Best-effort anonymous Firebase sign-in. Models are publicly readable
@@ -935,6 +1012,7 @@ class Model3DService {
   Future<String> _downloadViaHttp(
     AssetInfo asset, {
     ValueChanged<double>? onProgress,
+    ValueChanged<DownloadStatus>? onStatus,
   }) async {
     final file = await _localFile(asset.id, asset.fileExtension);
     final partFile = File('${file.path}.part');
@@ -1001,6 +1079,9 @@ class Model3DService {
           : partFile.openWrite();
 
       int received = startBytes;
+      final stopwatch = Stopwatch()..start();
+      final attemptStartBytes = startBytes;
+      DateTime lastEmit = DateTime.fromMillisecondsSinceEpoch(0);
       try {
         // Stall watchdog: 90s without bytes → give up (gentler than 45s for
         // tablet Wi-Fi which can pause briefly without dying). On a true stall
@@ -1013,12 +1094,40 @@ class Model3DService {
           if (total > 0) {
             onProgress?.call((received / total).clamp(0.0, 1.0));
           }
+          // Emit detailed status (speed + ETA) at most ~4x/sec.
+          final now = DateTime.now();
+          if (onStatus != null &&
+              now.difference(lastEmit).inMilliseconds >= 250) {
+            lastEmit = now;
+            final secs = stopwatch.elapsedMilliseconds / 1000.0;
+            final bps = secs > 0 ? (received - attemptStartBytes) / secs : 0.0;
+            final remaining = (total - received).clamp(0, total);
+            final eta = (bps > 0)
+                ? Duration(seconds: (remaining / bps).round())
+                : null;
+            onStatus(DownloadStatus(
+              progress: total > 0 ? (received / total).clamp(0.0, 1.0) : 0.0,
+              receivedBytes: received,
+              totalBytes: total,
+              bytesPerSecond: bps,
+              eta: eta,
+            ));
+          }
         }
         await sink.close();
       } on TimeoutException {
         await sink.close();
         // Preserve the .part file — it will be resumed on the next attempt.
-        throw Exception('Download stalled. Tap retry to continue where it left off.');
+        throw DownloadNetworkException(
+            'Download stalled (no data). Reconnect and tap retry to continue.');
+      } on SocketException {
+        await sink.close();
+        // Network dropped mid-download — keep the .part file for resume.
+        throw DownloadNetworkException();
+      } on http.ClientException {
+        await sink.close();
+        // Connection reset/closed — treat as a network drop, keep .part.
+        throw DownloadNetworkException();
       } catch (e) {
         await sink.close();
         if (await partFile.exists()) await partFile.delete().catchError((_) => partFile);
@@ -1027,6 +1136,16 @@ class Model3DService {
       await partFile.rename(file.path);
       onProgress?.call(1.0);
       return file.path;
+    } on DownloadNetworkException {
+      rethrow;
+    } on SocketException {
+      // Connection failed before/at the request — keep any .part for resume.
+      throw DownloadNetworkException();
+    } on TimeoutException {
+      throw DownloadNetworkException(
+          'Could not reach the server. Check your connection and tap retry.');
+    } on http.ClientException {
+      throw DownloadNetworkException();
     } finally {
       client.close();
     }
@@ -1068,6 +1187,7 @@ class Model3DService {
   Future<void> downloadSystem(
     String systemId, {
     ValueChanged<double>? onProgress,
+    ValueChanged<DownloadStatus>? onStatus,
   }) async {
     final group = systemAssets.firstWhere((s) => s.systemId == systemId);
     if (group.assets.isEmpty) return;
@@ -1080,6 +1200,7 @@ class Model3DService {
             final overall = (i + p) / group.assets.length;
             onProgress?.call(overall);
           },
+          onStatus: onStatus,
         );
       } on FirebaseException catch (e) {
         if (e.code == 'object-not-found') {
