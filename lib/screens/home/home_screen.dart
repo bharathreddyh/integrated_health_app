@@ -32,7 +32,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadNextFact();
-    _checkForNewModels();
+    // Disabled: the "new/updated models" prompt reads the stale Firestore
+    // catalog and popped up "54 new models". The catalog is now fully in-app.
+    // _checkForNewModels();
   }
 
   /// Time-of-day greeting, no name.

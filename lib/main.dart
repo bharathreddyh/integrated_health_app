@@ -122,14 +122,17 @@ Future<void> _initInBackground() async {
     print('Firestore seeding failed: $e');
   }
 
-  // Fetch remote model catalog and merge into static config
-  try {
-    final remoteModels = await ModelCatalogService.instance.fetchRemoteCatalog();
-    Model3DConfig.mergeRemoteModels(remoteModels);
-    print('Remote catalog merged: ${remoteModels.length} models');
-  } catch (e) {
-    print('Remote catalog fetch failed: $e');
-  }
+  // Remote catalog merge DISABLED: the app's model catalog is now fully defined
+  // in Model3DConfig, and merging the (stale) Firestore catalog added duplicate
+  // cards (e.g. old "Fetus Present" entries beside the new presentation models).
+  // Re-enable only after the Firestore model_catalog is cleaned to match.
+  // try {
+  //   final remoteModels = await ModelCatalogService.instance.fetchRemoteCatalog();
+  //   Model3DConfig.mergeRemoteModels(remoteModels);
+  //   print('Remote catalog merged: ${remoteModels.length} models');
+  // } catch (e) {
+  //   print('Remote catalog fetch failed: $e');
+  // }
 }
 
 class ThreeDClinicApp extends StatelessWidget {
