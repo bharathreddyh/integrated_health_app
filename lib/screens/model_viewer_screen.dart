@@ -909,10 +909,8 @@ $hotspotsHtml
   <script>
     var modelViewer = document.getElementById('viewer');
     var editMode = false;
-    var _modelLoaded = false;
 
     modelViewer.addEventListener('load', function() {
-      _modelLoaded = true;
       document.getElementById('loading').style.display = 'none';
       // Position labels after a delay to ensure hotspots are rendered
       setTimeout(positionLabels, 100);
@@ -920,18 +918,6 @@ $hotspotsHtml
       // Detect baked-in label materials after the model is fully ready.
       setTimeout(setupModelLabels, 300);
     });
-
-    // Self-healing watchdog: intermittently the WebView/WebGL or the library
-    // isn't ready and the model never finishes loading. If it hasn't loaded in
-    // 7s, reload the page ONCE (guarded by a query flag so it can't loop).
-    (function() {
-      var alreadyRetried = location.search.indexOf('retry=1') >= 0;
-      setTimeout(function() {
-        if (!_modelLoaded && !alreadyRetried) {
-          location.search = '?retry=1';
-        }
-      }, 7000);
-    })();
 
     // Diagnostic: surface a decode/render error instead of hanging on "Loading".
     modelViewer.addEventListener('error', function(event) {
