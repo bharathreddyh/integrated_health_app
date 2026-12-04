@@ -435,9 +435,19 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     loading="lazy">
   </model-viewer>
   <script>
+    var _mvLoaded = false;
     document.querySelector('model-viewer').addEventListener('load', function() {
+      _mvLoaded = true;
       document.getElementById('loading').style.display = 'none';
     });
+    // Self-healing: reload once if the model hasn't loaded in 7s (transient
+    // WebView/WebGL/library hiccup). Guarded by a query flag so it can't loop.
+    (function() {
+      var retried = location.search.indexOf('retry=1') >= 0;
+      setTimeout(function() {
+        if (!_mvLoaded && !retried) { location.search = '?retry=1'; }
+      }, 7000);
+    })();
   </script>
 </body>
 </html>
