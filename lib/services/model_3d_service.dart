@@ -100,260 +100,340 @@ class Model3DService {
       icon: Icons.favorite,
       assets: [
         AssetInfo(
+          id: 'uterus_endo_ca_front',
+          name: 'Uterus Endo Ca Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_ca_front.glb?alt=media&token=c601aaf1-a471-4560-a897-35277121b7d6',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_ca_side',
+          name: 'Uterus Endo Ca Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_ca_side.glb?alt=media&token=8f7cc85d-3610-4105-bd1b-92d665209ff1',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_cystic_front',
+          name: 'Uterus Endo Cystic Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_cystic_front.glb?alt=media&token=4bb10088-838c-4a15-9453-cfde36e466e9',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_cystic_side',
+          name: 'Uterus Endo Cystic Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_cystic_side.glb?alt=media&token=2f9059f9-dac9-41f2-9990-7acf13e9ee42',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_hyperplasia_front',
+          name: 'Uterus Endo Hyperplasia Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_hyperplasia_front.glb?alt=media&token=16fb43ad-fa4f-425a-ba3a-9419fb200973',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_hyperplasia_side',
+          name: 'Uterus Endo Hyperplasia Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_hyperplasia_side.glb?alt=media&token=270ca4ab-2a44-4ed1-9e4d-62951f640605',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_normal_front',
+          name: 'Uterus Endo Normal Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_normal_front.glb?alt=media&token=22d97b43-734b-4a07-9652-f2402c16ceec',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_normal_side',
+          name: 'Uterus Endo Normal Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_normal_side.glb?alt=media&token=7f8a4545-c205-4ec6-b3ea-286d9a7af208',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_polyp_front',
+          name: 'Uterus Endo Polyp Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_polyp_front.glb?alt=media&token=383f21e6-83e1-404c-aaeb-44708f81116f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endo_polyp_side',
+          name: 'Uterus Endo Polyp Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_polyp_side.glb?alt=media&token=1d8eea0d-5eab-415a-9bf2-2da9a72399b9',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_dermoid_cyst_1',
+          name: 'Ovary Dermoid Cyst 1',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_dermoid_cyst_1.glb?alt=media&token=a6f3e16f-0412-4e34-b1d6-5272065a1916',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_follicular_cyst_sequence',
+          name: 'Ovary Follicular Cyst Sequence',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_follicular_cyst_sequence.glb?alt=media&token=da3c400e-1fa0-4a7e-9c14-0c555039883f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_hemorrhagic_cyst',
+          name: 'Ovary Hemorrhagic Cyst',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_hemorrhagic_cyst.glb?alt=media&token=e2bfd1cc-0674-4347-b0dc-996e73764c02',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_hemorrhagic_cyst_retracted',
+          name: 'Ovary Hemorrhagic Cyst Retracted',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_hemorrhagic_cyst_retracted.glb?alt=media&token=024c9b5d-a936-48bf-b21c-06fc2b0a1511',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_ovulation_1',
+          name: 'Ovary Ovulation 1',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_ovulation_1.glb?alt=media&token=5763c14d-e187-4685-81af-efb691047d73',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_ovulation_2',
+          name: 'Ovary Ovulation 2',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_ovulation_2.glb?alt=media&token=5488c53f-73f8-475c-a2c2-807e313b4162',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_polycystic_1',
+          name: 'Ovary Polycystic 1',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_polycystic_1.glb?alt=media&token=0344ed6e-11ef-43b6-8d9e-d593260dc46c',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_polycystic_2',
+          name: 'Ovary Polycystic 2',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_polycystic_2.glb?alt=media&token=7c30f0bf-516e-426b-96f8-792b907cfc12',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_simple_cyst',
+          name: 'Ovary Simple Cyst',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_simple_cyst.glb?alt=media&token=b91bc3f5-c105-462a-af0e-feb75c1d823f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ovary_simple_cyst_2',
+          name: 'Ovary Simple Cyst 2',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_simple_cyst_2.glb?alt=media&token=c32bc930-82d6-45e5-82a7-bb41daffe143',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_cervical_front',
+          name: 'Fibroid Cervical Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_cervical_front.glb?alt=media&token=862bcd29-b45b-4f29-839b-527458210bd9',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_cervical_side',
+          name: 'Fibroid Cervical Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_cervical_side.glb?alt=media&token=1930d5e3-10e5-4165-91da-0e657522bf9f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_compression_after',
+          name: 'Fibroid Compression After',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_compression_after.glb?alt=media&token=eb464f8b-ad0f-4178-9796-a29b9c8a6bce',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_compression_before',
+          name: 'Fibroid Compression Before',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_compression_before.glb?alt=media&token=4197b1c0-95bc-42a8-b78a-a5695915618d',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_intramural_front',
+          name: 'Fibroid Intramural Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_intramural_front.glb?alt=media&token=566d6fd6-950e-4891-b6b2-3ad8de9eba9c',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_intramural_side',
+          name: 'Fibroid Intramural Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_intramural_side.glb?alt=media&token=ca1e1fb4-608a-4427-9539-d1317cb3fd9c',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_normal_uterus_front',
+          name: 'Fibroid Normal Uterus Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_normal_uterus_front.glb?alt=media&token=f2951025-a28b-4a8e-942a-20dab239529c',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_submucosal_front',
+          name: 'Fibroid Submucosal Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_submucosal_front.glb?alt=media&token=10c714ca-8379-4ac0-9d78-2e17cbe5d51f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_submucosal_side',
+          name: 'Fibroid Submucosal Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_submucosal_side.glb?alt=media&token=377a401b-4f74-4eb7-b8d7-6ab2ed8da988',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_subserosal_front',
+          name: 'Fibroid Subserosal Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_subserosal_front.glb?alt=media&token=aa102a9f-15d0-4fb8-92f9-f221860fb871',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'fibroid_subserosal_side',
+          name: 'Fibroid Subserosal Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Ffibroid_subserosal_side.glb?alt=media&token=77f9386d-f2b9-44c9-ac32-a2f057494e60',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_adenomyosis_front',
+          name: 'Uterus Adenomyosis Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Futerus_adenomyosis_front.glb?alt=media&token=e59fe966-a986-4d0c-841a-b1651d05bf6e',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_adenomyosis_side',
+          name: 'Uterus Adenomyosis Side',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Futerus_adenomyosis_side.glb?alt=media&token=d0713ecc-7588-4993-81bc-a059f30aae53',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'uterus_endometriosis_front',
+          name: 'Uterus Endometriosis Front',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Futerus_endometriosis_front.glb?alt=media&token=e3b61d0f-ce66-4951-9059-65096d165f3e',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_arcuate',
+          name: 'Mullerian Arcuate',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_arcuate.glb?alt=media&token=f530e4f0-2bc1-4b35-b387-7dbfe7782de4',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_bicornuate_bicollis',
+          name: 'Mullerian Bicornuate Bicollis',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_bicornuate_bicollis.glb?alt=media&token=b90127ee-360e-48cc-afe1-35b8b2af3ff6',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_bicornuate_unicollis',
+          name: 'Mullerian Bicornuate Unicollis',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_bicornuate_unicollis.glb?alt=media&token=664d6118-9026-4af1-b411-314affc17d09',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_normal',
+          name: 'Mullerian Normal',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_normal.glb?alt=media&token=96f8706c-d84c-4fba-ba34-c92d68b8f63a',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_septate',
+          name: 'Mullerian Septate',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_septate.glb?alt=media&token=54e12b40-142d-409b-ac63-16df2104cc15',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_subseptate',
+          name: 'Mullerian Subseptate',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_subseptate.glb?alt=media&token=13351406-a619-4d5f-a340-11b11bade677',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_unicornuate',
+          name: 'Mullerian Unicornuate',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_unicornuate.glb?alt=media&token=8c9e9254-2e62-4264-9960-3e9206a714ff',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
           id: 'uterus',
-          name: '3D Uterus (Normal)',
+          name: 'Normal Uterus',
           systemId: 'gynaecology',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fnormal_uterus_3d.glb?alt=media&token=e709f444-f0ff-461e-bf93-bd5db2685410',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'pregnancy_bicornuate',
-          name: 'Pregnancy in Mullerian Anomaly',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fpregnancy_mullerian%2Fpregnancy_bicornuate.glb?alt=media&token=c33905f2-a16e-4c8b-a425-6ae8550b8e87',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fibroid_cervical',
-          name: '3D Cervical Fibroid',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_cervical_fibroid_3d.glb?alt=media&token=81508b33-7db4-438a-8438-0843d7314235',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fibroid_subserosal',
-          name: '3D Subserosal Fibroid',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_serosal_fibroid_3d.glb?alt=media&token=cf637b60-5825-42ef-aea7-3e62fec7b81c',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fibroid_submucosal',
-          name: '3D Submucosal Fibroid',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_submucosal_fibroid_3d.glb?alt=media&token=906ef034-3a6f-4805-a402-cbac9b550fee',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fibroid_intramural',
-          name: '3D Intramural Fibroid',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_intramural_fibroid_3d.glb?alt=media&token=1b3bf313-0ded-41fd-a1ac-c28a282fb654',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_fibroid_compression_before',
-          name: '3D Fibroid Compression (Before)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_fibroid_compression_before.glb?alt=media&token=9ad5e56d-6a54-4161-875a-021920435c03',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_fibroid_compression_after',
-          name: '3D Fibroid Compression (After)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_fibroid_compression_after.glb?alt=media&token=92d89ce0-6373-42dd-829d-3b2854ac6837',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_polyp',
-          name: '3D Endometrial Polyp',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_polyp.glb?alt=media&token=fcd7a18e-c243-4a9a-b9a1-b83f5849dfce',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_hyperplasia',
-          name: '3D Endometrial Hyperplasia',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_hyperplasia.glb?alt=media&token=fefb97c5-5da0-4731-aee9-3e1c4ce56136',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_ca',
-          name: '3D Endometrial Carcinoma',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_ca.glb?alt=media&token=1603bb4e-dffa-44b6-a004-edb22b488af9',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_normal',
-          name: '3D Normal Endometrium',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Futerus%2Futerus_endo_normal.glb?alt=media&token=168c8339-58cc-47ab-9be6-479dcd0f0552',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_cystic',
-          name: '3D Cystic Endometrial Hyperplasia',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_cystic.glb?alt=media&token=5e2d4868-e748-45be-9fa6-9e0e9b3b14bc',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_endo_adenoendo',
-          name: '3D Adenomyosis & Endometriosis',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fendometrium%2Futerus_endo_adenoendo.glb?alt=media&token=62781751-d574-457a-be4c-70e613c3258c',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'bicornuate_bicollis',
-          name: '3D Bicornuate Bicollis',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_bicornuate_bicollis.glb?alt=media&token=aff274b0-f478-4a9b-9841-162cc3f797ef',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'bicornuate_unicollis',
-          name: '3D Bicornuate Unicollis',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_bicornuate_unicollis.glb?alt=media&token=df73fd3f-2640-4c51-90fd-78d3cc015202',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_didelphys',
-          name: '3D Uterus Didelphys',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Futerus_dideplhys.glb?alt=media&token=e656fc30-f447-4b1f-a122-0fe5785564d9',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_subseptate',
-          name: '3D Subseptate Uterus',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Futerus_subseptate.glb?alt=media&token=5bf94329-342d-4a9c-9329-1d25831fff24',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_septate',
-          name: '3D Septate Uterus',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_septate.glb?alt=media&token=05ca4660-f6bd-4e50-a117-b58c4897619e',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'uterus_unicornuate',
-          name: '3D Unicornuate Uterus',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_unicornuate.glb?alt=media&token=ce2298e1-8a3d-4bef-a9c5-022fafd6b25a',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'unicornuate_uterus_rudimentary_horn',
-          name: '3D Unicornuate Uterus with Rudimentary Horn',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_unicornuate_rudiment.glb?alt=media&token=7500ec9f-e198-466f-a407-593e80d23ac0',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'arcuate_uterus',
-          name: '3D Arcuate Uterus',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_Arcuate.glb?alt=media&token=dfa07528-d3ee-4370-8931-79d05421b910',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'normal_uterus_mullerian',
-          name: '3D Normal Uterus (Mullerian)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2FUterus_Normal.glb?alt=media&token=02eadfdf-5947-402e-8979-cec2084e917d',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_simple_Cyst',
-          name: '3D Simple Ovarian Cyst (View 1)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_simple_Cyst.glb?alt=media&token=dbad29c6-b0e2-4b4b-b458-6f60f713c55c',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_simple_Cyst_2',
-          name: '3D Simple Ovarian Cyst (View 2)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_simple_Cyst_2.glb?alt=media&token=b3c30838-399a-4fdd-b1ce-106070f1a540',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_hemorrhagic_cyst_3',
-          name: '3D Hemorrhagic Cyst (View 1)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_hemorrhagic_cyst_3.glb?alt=media&token=6ce463ea-d4b2-4f00-b719-3bc232c37a61',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_hemorrhagic_cyst_2',
-          name: '3D Hemorrhagic Cyst (View 2)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_hemorrhagic_cyst_2.glb?alt=media&token=604166a6-f3b3-4e85-bb7e-0dd9cf9e59cb',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_dermoid_Cyst_2',
-          name: '3D Dermoid Cyst',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_dermoid_Cyst_2.glb?alt=media&token=04cfe5ae-6fe6-49ed-b55a-e5599ac078f9',
-          sizeBytes: 30 * 1024 * 1024, // ~30 MB (uncompressed original)
-        ),
-        AssetInfo(
-          id: 'ovary_Polycystic_1',
-          name: '3D Polycystic Ovary (View 1)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_Polycystic_1.glb?alt=media&token=f8733fb2-f560-4bed-9203-bf0a7f3853b5',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'ovary_Polycystic_2',
-          name: '3D Polycystic Ovary (View 2)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2Fovary_Polycystic_2.glb?alt=media&token=7dd354bc-f2b5-4542-a44d-d0e8987ce817',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'Ovary_ovulation_1',
-          name: '3D Ovulation (View 1)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2FOvary_ovulation_1.glb?alt=media&token=61f11f4b-9eb9-4f9d-aa31-bd9cc5e950ed',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'Ovary_ovulation_2',
-          name: '3D Ovulation (View 2)',
-          systemId: 'gynaecology',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fovary%2FOvary_ovulation_2.glb?alt=media&token=7b29e22c-704d-4834-bb34-e7e719fd925f',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_normal.glb?alt=media&token=96f8706c-d84c-4fba-ba34-c92d68b8f63a',
+          sizeBytes: 20 * 1024 * 1024,
         ),
       ],
     ),
@@ -365,210 +445,251 @@ class Model3DService {
       icon: Icons.pregnant_woman,
       assets: [
         AssetInfo(
-          id: 'fetus_present_cephalic',
-          name: '3D Cephalic Presentation',
+          id: 'cord_loop',
+          name: 'Cord Loop',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Fcephalic.glb?alt=media&token=49007655-8683-485d-9384-7dcb84d1eee9',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2FFetus_cord_loop%2Fcord_loop.glb?alt=media&token=1f74db83-3943-496e-8cc0-30602561c994',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
-          id: 'fetus_present_breech',
-          name: '3D Breech Presentation',
+          id: 'nuchal_cord_animation',
+          name: 'Nuchal Cord Animation',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Fbreech.glb?alt=media&token=86ece8db-b91f-4636-a691-acab43d2f4db',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fetal_transverse',
-          name: '3D Transverse Lie',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Ffetus_present_Transverse.glb?alt=media&token=2c18b3a5-d5da-4dae-80c8-96e8b066a75d',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fetus_present_transverse_2',
-          name: 'Transverse Lie Video',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Ffetus_present_transverse_2.mp4?alt=media&token=162a4930-76f8-49b9-8979-4ab209133bac',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2FFetus_cord_loop%2Fnuchal_cord_animation.mp4?alt=media&token=544f8605-e552-41b1-9957-a4f3fdf53149',
+          sizeBytes: 20 * 1024 * 1024,
           fileExtension: 'mp4',
         ),
         AssetInfo(
-          id: 'transverse_lie',
-          name: '3D Transverse Lie',
+          id: 'anembryonic_pregnancy',
+          name: 'Anembryonic Pregnancy',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Ftransverse_lie.glb?alt=media&token=524847b4-1899-4517-88b1-a010f6e9d23c',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Fanembryonic_pregnancy.glb?alt=media&token=66380663-1fab-48b1-bee8-31f84d4d2f2d',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'early_pregnancy_normal_vs_anembryonic_v3',
+          name: 'Early Pregnancy Normal Vs Anembryonic V3',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Fearly_pregnancy_normal_vs_anembryonic_v3.mp4?alt=media&token=0a9f84a2-66b2-4775-82c6-8f57b9bed213',
+          sizeBytes: 20 * 1024 * 1024,
+          fileExtension: 'mp4',
+        ),
+        AssetInfo(
+          id: 'miscarriage_sequence_v4',
+          name: 'Miscarriage Sequence V4',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Fmiscarriage_sequence_v4.mp4?alt=media&token=7177633f-a207-4fe8-862a-e32c4ce8efb6',
+          sizeBytes: 20 * 1024 * 1024,
+          fileExtension: 'mp4',
+        ),
+        AssetInfo(
+          id: 'normal_pregnancy',
+          name: 'Normal Pregnancy',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Fnormal_pregnancy.glb?alt=media&token=26eae19c-3fcc-41f5-9c3a-b2042cec62a8',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'rpoc',
+          name: 'Rpoc',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Frpoc.glb?alt=media&token=0f0552b9-286f-4d8c-a887-1c6506803086',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'subchorionic_hematoma',
+          name: 'Subchorionic Hematoma',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fearly_pregnancy%2Fsubchorionic_hematoma.glb?alt=media&token=1edee7b1-891f-402b-9da7-56abfdbd4561',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ectopic_cervical',
+          name: 'Ectopic Cervical',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_cervical.glb?alt=media&token=df1247a6-8ac0-474d-91a5-451ed1850631',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ectopic_interstitial',
+          name: 'Ectopic Interstitial',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_interstitial.glb?alt=media&token=c5417f22-f3b2-4827-acdf-012f37979731',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ectopic_interstitial_rupture_animation',
+          name: 'Ectopic Interstitial Rupture Animation',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_interstitial_rupture_animation.mp4?alt=media&token=13097c68-902b-4dae-aa81-71074ae1848f',
+          sizeBytes: 20 * 1024 * 1024,
+          fileExtension: 'mp4',
+        ),
+        AssetInfo(
+          id: 'ectopic_interstitial_ruptured',
+          name: 'Ectopic Interstitial Ruptured',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_interstitial_ruptured.glb?alt=media&token=68b59fa7-bc38-401f-a761-6b41a677eb9b',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ectopic_tubal',
+          name: 'Ectopic Tubal',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_tubal.glb?alt=media&token=dd7a7614-3214-4747-8818-2986af748c2c',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'ectopic_tubal_ruptured',
+          name: 'Ectopic Tubal Ruptured',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fectopic_tubal_ruptured.glb?alt=media&token=22258ac1-47f8-4321-81e4-915999663f3f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'breech',
+          name: 'Breech',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Fbreech.glb?alt=media&token=c490f9c7-1e8f-4910-b2cf-7de12520bba1',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'cephalic',
+          name: 'Cephalic',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Fcephalic.glb?alt=media&token=38e80f31-e93e-44d0-9b20-6dbd32239822',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'oblique',
+          name: 'Oblique',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Foblique.glb?alt=media&token=23f8f74e-0266-42af-95ae-b60780a96d4f',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'transverse',
+          name: 'Transverse',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Ftransverse.glb?alt=media&token=c9fda964-eca9-4d98-8282-4aa1b1ed12f5',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
           id: 'transverse_lie_animation',
           name: 'Transverse Lie Animation',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Ftransverse_lie_animation.mp4?alt=media&token=2c2f38d5-0867-4e1e-a5ae-b1521b725564',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Ftransverse_lie_animation.mp4?alt=media&token=f5c72ba2-d018-4bc1-8fd9-cff78b484e3d',
+          sizeBytes: 20 * 1024 * 1024,
           fileExtension: 'mp4',
         ),
         AssetInfo(
-          id: 'fetus_present_oblique',
-          name: '3D Oblique Lie',
+          id: 'oligohydramnios',
+          name: 'Oligohydramnios',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Foblique.glb?alt=media&token=4bbe5dc2-4d2a-49a5-b017-1aa0dcba05d5',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'fetal_cord_loop',
-          name: '3D Nuchal Cord',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2FFetus_cord_loop%2Ffetal_cord_loop_.glb?alt=media&token=b6d2d533-9cdd-4943-9f70-21f7ab1ae78a',
-          sizeBytes: 15 * 1024 * 1024, // ~15 MB
-        ),
-        AssetInfo(
-          id: 'obs_polyhydramnios',
-          name: '3D Polyhydramnios',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Fpolyhydramnios.glb?alt=media&token=64b291b3-1562-4689-86e8-7b5c186caa9c',
-          sizeBytes: 25 * 1024 * 1024, // ~25 MB
-        ),
-        AssetInfo(
-          id: 'polyhydramnios_animation',
-          name: 'Polyhydramnios Animation',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Fpolyhydramnios_animation.mp4?alt=media&token=b0af872b-9b87-4bdd-8090-14b867d91cd0',
-          sizeBytes: 15 * 1024 * 1024,
-          fileExtension: 'mp4',
-        ),
-        AssetInfo(
-          id: 'obs_oligohydramnios',
-          name: '3D Oligohydramnios',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ffetus_presentation%2Foligohydramnios.glb?alt=media&token=739f0cc6-becb-4861-8067-a9407a0e8aa2',
-          sizeBytes: 25 * 1024 * 1024, // ~25 MB
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Foligohydramnios.glb?alt=media&token=d9989cb1-c4dc-4778-9476-0ab57d0f9c75',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
           id: 'oligohydramnios_animation',
           name: 'Oligohydramnios Animation',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Foligohydramnios_animation.mp4?alt=media&token=8f8da6b0-396b-477a-9694-bf56e590085e',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Foligohydramnios_animation.mp4?alt=media&token=0f073969-c965-4b68-9a78-08b3b1a1cb91',
+          sizeBytes: 20 * 1024 * 1024,
           fileExtension: 'mp4',
         ),
         AssetInfo(
-          id: 'obs_twins_dcda',
-          name: '3D DCDA Twins',
+          id: 'polyhydramnios',
+          name: 'Polyhydramnios',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_dcda.glb?alt=media&token=8597062c-29f2-44ec-beca-427c2024b341',
-          sizeBytes: 25 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Fpolyhydramnios.glb?alt=media&token=102f3511-36a3-4b98-9162-a54d3d7aa16b',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
-          id: 'obs_twins_mcda',
-          name: '3D MCDA Twins',
+          id: 'polyhydramnios_animation',
+          name: 'Polyhydramnios Animation',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_mcda.glb?alt=media&token=be897e5a-871c-4775-b5cb-6e5e7b5606fe',
-          sizeBytes: 25 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fhydramnios%2Fpolyhydramnios_animation.mp4?alt=media&token=7ce8d351-c007-4a3c-a247-6431bfa81518',
+          sizeBytes: 20 * 1024 * 1024,
+          fileExtension: 'mp4',
         ),
-        AssetInfo(
-          id: 'obs_twins_mcma',
-          name: '3D MCMA Twins',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_mcma.glb?alt=media&token=78258314-f55d-4145-9f19-f16fb27c00f6',
-          sizeBytes: 25 * 1024 * 1024,
-        ),
-        AssetInfo(
-          id: 'normal_pregnancy',
-          name: '3D Normal Pregnancy',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fnormal_pregnancy.glb?alt=media&token=9efddfd3-d0b6-49d4-8dbb-f3daac1633eb',
-          sizeBytes: 25 * 1024 * 1024,
-        ),
-        // Placenta Previa
         AssetInfo(
           id: 'previa_stage1',
-          name: 'Placenta Previa Type I',
+          name: 'Previa Stage1',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_type1.glb?alt=media&token=390148f9-93a9-41c6-be65-eeed6c315ff8',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage1.glb?alt=media&token=982b11eb-b542-4fae-97f1-8535afb944ce',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
           id: 'previa_stage2',
-          name: 'Placenta Previa Type II',
+          name: 'Previa Stage2',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage2.glb?alt=media&token=4d22e02c-acd1-4f3c-a7d3-07a14006e30d',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage2.glb?alt=media&token=9f2e22c3-e0bc-4b65-b22a-64d9cb7ca253',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
           id: 'previa_stage3',
-          name: 'Placenta Previa Type III',
+          name: 'Previa Stage3',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage3.glb?alt=media&token=602937ba-4116-427a-8d36-0335a2e546ea',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage3.glb?alt=media&token=b1bcd8af-a29c-464b-87a1-7d59b7efadf3',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
           id: 'previa_stage4',
-          name: 'Placenta Previa Type IV',
+          name: 'Previa Stage4',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage4.glb?alt=media&token=ec8c1517-f462-4114-8a2a-2785a9f42497',
-          sizeBytes: 15 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fplacenta_previa%2Fprevia_stage4.glb?alt=media&token=1d3e2329-807d-4a4c-aebc-a99d431f2d27',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
-          id: 'tubal_ectopic',
-          name: '3D Tubal Ectopic',
+          id: 'twins_dcda',
+          name: 'Twins Dcda',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Ftubal_ectopic.glb?alt=media&token=f322b6b5-40fe-4d4e-b45f-9da43d7a5914',
-          sizeBytes: 25 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_dcda.glb?alt=media&token=af756900-8f30-4aad-a633-9019ce07a071',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
-          id: 'tubal_ectopic_ruptured',
-          name: '3D Ruptured Tubal Ectopic',
+          id: 'twins_mcda',
+          name: 'Twins Mcda',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Ftubal_ectopic_ruptured.glb?alt=media&token=93ee53d5-a23e-4b7f-aae1-b996a0d8a3c7',
-          sizeBytes: 25 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_mcda.glb?alt=media&token=da5cba80-843b-404e-ac46-089c6e81ff61',
+          sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
-          id: 'tubal_ectopic_rupture',
-          name: 'Tubal Ectopic Rupture Video',
+          id: 'twins_mcma',
+          name: 'Twins Mcma',
           systemId: 'obstetric',
           url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Ftubal_ectopic_rupture.mp4?alt=media&token=a8d24428-135a-48f0-a7f9-f010be60694a',
-          sizeBytes: 15 * 1024 * 1024,
-          fileExtension: 'mp4',
-        ),
-        AssetInfo(
-          id: 'ectopic_cervical',
-          name: '3D Cervical Ectopic',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fcervical_ectopic.glb?alt=media&token=d8d50ca9-ce82-4efc-92a8-17d34a1a7b8e',
-          sizeBytes: 25 * 1024 * 1024,
-        ),
-        AssetInfo(
-          id: 'ectopic_cornual',
-          name: '3D Cornual Ectopic',
-          systemId: 'obstetric',
-          url:
-              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Fectopic%2Fcornual_ectopic.glb?alt=media&token=bc3b0dc7-cf05-4481-adc7-b3a5b2baa981',
-          sizeBytes: 25 * 1024 * 1024,
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fobs%2Ftwins%2Ftwins_mcma.glb?alt=media&token=635c2144-0d10-4ccf-96ea-67c33f699fd3',
+          sizeBytes: 20 * 1024 * 1024,
         ),
       ],
     ),
