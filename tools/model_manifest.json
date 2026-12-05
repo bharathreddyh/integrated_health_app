@@ -1,0 +1,286 @@
+{
+  "anembryonic_pregnancy.glb": {
+    "path": "models/obs/early_pregnancy/anembryonic_pregnancy.glb",
+    "token": "66380663-1fab-48b1-bee8-31f84d4d2f2d"
+  },
+  "breech.glb": {
+    "path": "models/obs/fetus_presentation/breech.glb",
+    "token": "c490f9c7-1e8f-4910-b2cf-7de12520bba1"
+  },
+  "cephalic.glb": {
+    "path": "models/obs/fetus_presentation/cephalic.glb",
+    "token": "38e80f31-e93e-44d0-9b20-6dbd32239822"
+  },
+  "cord_loop.glb": {
+    "path": "models/obs/Fetus_cord_loop/cord_loop.glb",
+    "token": "1f74db83-3943-496e-8cc0-30602561c994"
+  },
+  "early_pregnancy_normal_vs_anembryonic_v3.mp4": {
+    "path": "models/obs/early_pregnancy/early_pregnancy_normal_vs_anembryonic_v3.mp4",
+    "token": "0a9f84a2-66b2-4775-82c6-8f57b9bed213"
+  },
+  "ectopic_cervical.glb": {
+    "path": "models/obs/ectopic/ectopic_cervical.glb",
+    "token": "df1247a6-8ac0-474d-91a5-451ed1850631"
+  },
+  "ectopic_interstitial.glb": {
+    "path": "models/obs/ectopic/ectopic_interstitial.glb",
+    "token": "c5417f22-f3b2-4827-acdf-012f37979731"
+  },
+  "ectopic_interstitial_rupture_animation.mp4": {
+    "path": "models/obs/ectopic/ectopic_interstitial_rupture_animation.mp4",
+    "token": "13097c68-902b-4dae-aa81-71074ae1848f"
+  },
+  "ectopic_interstitial_ruptured.glb": {
+    "path": "models/obs/ectopic/ectopic_interstitial_ruptured.glb",
+    "token": "68b59fa7-bc38-401f-a761-6b41a677eb9b"
+  },
+  "ectopic_tubal.glb": {
+    "path": "models/obs/ectopic/ectopic_tubal.glb",
+    "token": "dd7a7614-3214-4747-8818-2986af748c2c"
+  },
+  "ectopic_tubal_ruptured.glb": {
+    "path": "models/obs/ectopic/ectopic_tubal_ruptured.glb",
+    "token": "22258ac1-47f8-4321-81e4-915999663f3f"
+  },
+  "fibroid_cervical_front.glb": {
+    "path": "models/gynaec/uterus/fibroid_cervical_front.glb",
+    "token": "862bcd29-b45b-4f29-839b-527458210bd9"
+  },
+  "fibroid_cervical_side.glb": {
+    "path": "models/gynaec/uterus/fibroid_cervical_side.glb",
+    "token": "1930d5e3-10e5-4165-91da-0e657522bf9f"
+  },
+  "fibroid_compression_after.glb": {
+    "path": "models/gynaec/uterus/fibroid_compression_after.glb",
+    "token": "eb464f8b-ad0f-4178-9796-a29b9c8a6bce"
+  },
+  "fibroid_compression_before.glb": {
+    "path": "models/gynaec/uterus/fibroid_compression_before.glb",
+    "token": "4197b1c0-95bc-42a8-b78a-a5695915618d"
+  },
+  "fibroid_intramural_front.glb": {
+    "path": "models/gynaec/uterus/fibroid_intramural_front.glb",
+    "token": "566d6fd6-950e-4891-b6b2-3ad8de9eba9c"
+  },
+  "fibroid_intramural_side.glb": {
+    "path": "models/gynaec/uterus/fibroid_intramural_side.glb",
+    "token": "ca1e1fb4-608a-4427-9539-d1317cb3fd9c"
+  },
+  "fibroid_normal_uterus_front.glb": {
+    "path": "models/gynaec/uterus/fibroid_normal_uterus_front.glb",
+    "token": "f2951025-a28b-4a8e-942a-20dab239529c"
+  },
+  "fibroid_submucosal_front.glb": {
+    "path": "models/gynaec/uterus/fibroid_submucosal_front.glb",
+    "token": "10c714ca-8379-4ac0-9d78-2e17cbe5d51f"
+  },
+  "fibroid_submucosal_side.glb": {
+    "path": "models/gynaec/uterus/fibroid_submucosal_side.glb",
+    "token": "377a401b-4f74-4eb7-b8d7-6ab2ed8da988"
+  },
+  "fibroid_subserosal_front.glb": {
+    "path": "models/gynaec/uterus/fibroid_subserosal_front.glb",
+    "token": "aa102a9f-15d0-4fb8-92f9-f221860fb871"
+  },
+  "fibroid_subserosal_side.glb": {
+    "path": "models/gynaec/uterus/fibroid_subserosal_side.glb",
+    "token": "77f9386d-f2b9-44c9-ac32-a2f057494e60"
+  },
+  "miscarriage_sequence_v4.mp4": {
+    "path": "models/obs/early_pregnancy/miscarriage_sequence_v4.mp4",
+    "token": "7177633f-a207-4fe8-862a-e32c4ce8efb6"
+  },
+  "mullerian_arcuate.glb": {
+    "path": "models/uterus_mullerian/mullerian_arcuate.glb",
+    "token": "f530e4f0-2bc1-4b35-b387-7dbfe7782de4"
+  },
+  "mullerian_bicornuate_bicollis.glb": {
+    "path": "models/uterus_mullerian/mullerian_bicornuate_bicollis.glb",
+    "token": "b90127ee-360e-48cc-afe1-35b8b2af3ff6"
+  },
+  "mullerian_bicornuate_unicollis.glb": {
+    "path": "models/uterus_mullerian/mullerian_bicornuate_unicollis.glb",
+    "token": "664d6118-9026-4af1-b411-314affc17d09"
+  },
+  "mullerian_normal.glb": {
+    "path": "models/uterus_mullerian/mullerian_normal.glb",
+    "token": "96f8706c-d84c-4fba-ba34-c92d68b8f63a"
+  },
+  "mullerian_septate.glb": {
+    "path": "models/uterus_mullerian/mullerian_septate.glb",
+    "token": "54e12b40-142d-409b-ac63-16df2104cc15"
+  },
+  "mullerian_subseptate.glb": {
+    "path": "models/uterus_mullerian/mullerian_subseptate.glb",
+    "token": "13351406-a619-4d5f-a340-11b11bade677"
+  },
+  "mullerian_unicornuate.glb": {
+    "path": "models/uterus_mullerian/mullerian_unicornuate.glb",
+    "token": "8c9e9254-2e62-4264-9960-3e9206a714ff"
+  },
+  "normal_pregnancy.glb": {
+    "path": "models/obs/early_pregnancy/normal_pregnancy.glb",
+    "token": "26eae19c-3fcc-41f5-9c3a-b2042cec62a8"
+  },
+  "nuchal_cord_animation.mp4": {
+    "path": "models/obs/Fetus_cord_loop/nuchal_cord_animation.mp4",
+    "token": "544f8605-e552-41b1-9957-a4f3fdf53149"
+  },
+  "oblique.glb": {
+    "path": "models/obs/fetus_presentation/oblique.glb",
+    "token": "23f8f74e-0266-42af-95ae-b60780a96d4f"
+  },
+  "oligohydramnios.glb": {
+    "path": "models/obs/hydramnios/oligohydramnios.glb",
+    "token": "d9989cb1-c4dc-4778-9476-0ab57d0f9c75"
+  },
+  "oligohydramnios_animation.mp4": {
+    "path": "models/obs/hydramnios/oligohydramnios_animation.mp4",
+    "token": "0f073969-c965-4b68-9a78-08b3b1a1cb91"
+  },
+  "ovary_dermoid_cyst_1.glb": {
+    "path": "models/gynaec/ovary/ovary_dermoid_cyst_1.glb",
+    "token": "a6f3e16f-0412-4e34-b1d6-5272065a1916"
+  },
+  "ovary_follicular_cyst_sequence.glb": {
+    "path": "models/gynaec/ovary/ovary_follicular_cyst_sequence.glb",
+    "token": "da3c400e-1fa0-4a7e-9c14-0c555039883f"
+  },
+  "ovary_hemorrhagic_cyst.glb": {
+    "path": "models/gynaec/ovary/ovary_hemorrhagic_cyst.glb",
+    "token": "e2bfd1cc-0674-4347-b0dc-996e73764c02"
+  },
+  "ovary_hemorrhagic_cyst_retracted.glb": {
+    "path": "models/gynaec/ovary/ovary_hemorrhagic_cyst_retracted.glb",
+    "token": "024c9b5d-a936-48bf-b21c-06fc2b0a1511"
+  },
+  "ovary_ovulation_1.glb": {
+    "path": "models/gynaec/ovary/ovary_ovulation_1.glb",
+    "token": "5763c14d-e187-4685-81af-efb691047d73"
+  },
+  "ovary_ovulation_2.glb": {
+    "path": "models/gynaec/ovary/ovary_ovulation_2.glb",
+    "token": "5488c53f-73f8-475c-a2c2-807e313b4162"
+  },
+  "ovary_polycystic_1.glb": {
+    "path": "models/gynaec/ovary/ovary_polycystic_1.glb",
+    "token": "0344ed6e-11ef-43b6-8d9e-d593260dc46c"
+  },
+  "ovary_polycystic_2.glb": {
+    "path": "models/gynaec/ovary/ovary_polycystic_2.glb",
+    "token": "7c30f0bf-516e-426b-96f8-792b907cfc12"
+  },
+  "ovary_simple_cyst.glb": {
+    "path": "models/gynaec/ovary/ovary_simple_cyst.glb",
+    "token": "b91bc3f5-c105-462a-af0e-feb75c1d823f"
+  },
+  "ovary_simple_cyst_2.glb": {
+    "path": "models/gynaec/ovary/ovary_simple_cyst_2.glb",
+    "token": "c32bc930-82d6-45e5-82a7-bb41daffe143"
+  },
+  "polyhydramnios.glb": {
+    "path": "models/obs/hydramnios/polyhydramnios.glb",
+    "token": "102f3511-36a3-4b98-9162-a54d3d7aa16b"
+  },
+  "polyhydramnios_animation.mp4": {
+    "path": "models/obs/hydramnios/polyhydramnios_animation.mp4",
+    "token": "7ce8d351-c007-4a3c-a247-6431bfa81518"
+  },
+  "previa_stage1.glb": {
+    "path": "models/obs/placenta_previa/previa_stage1.glb",
+    "token": "982b11eb-b542-4fae-97f1-8535afb944ce"
+  },
+  "previa_stage2.glb": {
+    "path": "models/obs/placenta_previa/previa_stage2.glb",
+    "token": "9f2e22c3-e0bc-4b65-b22a-64d9cb7ca253"
+  },
+  "previa_stage3.glb": {
+    "path": "models/obs/placenta_previa/previa_stage3.glb",
+    "token": "b1bcd8af-a29c-464b-87a1-7d59b7efadf3"
+  },
+  "previa_stage4.glb": {
+    "path": "models/obs/placenta_previa/previa_stage4.glb",
+    "token": "1d3e2329-807d-4a4c-aebc-a99d431f2d27"
+  },
+  "rpoc.glb": {
+    "path": "models/obs/early_pregnancy/rpoc.glb",
+    "token": "0f0552b9-286f-4d8c-a887-1c6506803086"
+  },
+  "subchorionic_hematoma.glb": {
+    "path": "models/obs/early_pregnancy/subchorionic_hematoma.glb",
+    "token": "1edee7b1-891f-402b-9da7-56abfdbd4561"
+  },
+  "transverse.glb": {
+    "path": "models/obs/fetus_presentation/transverse.glb",
+    "token": "c9fda964-eca9-4d98-8282-4aa1b1ed12f5"
+  },
+  "transverse_lie_animation.mp4": {
+    "path": "models/obs/fetus_presentation/transverse_lie_animation.mp4",
+    "token": "f5c72ba2-d018-4bc1-8fd9-cff78b484e3d"
+  },
+  "twins_dcda.glb": {
+    "path": "models/obs/twins/twins_dcda.glb",
+    "token": "af756900-8f30-4aad-a633-9019ce07a071"
+  },
+  "twins_mcda.glb": {
+    "path": "models/obs/twins/twins_mcda.glb",
+    "token": "da5cba80-843b-404e-ac46-089c6e81ff61"
+  },
+  "twins_mcma.glb": {
+    "path": "models/obs/twins/twins_mcma.glb",
+    "token": "635c2144-0d10-4ccf-96ea-67c33f699fd3"
+  },
+  "uterus_adenomyosis_front.glb": {
+    "path": "models/gynaec/uterus/uterus_adenomyosis_front.glb",
+    "token": "e59fe966-a986-4d0c-841a-b1651d05bf6e"
+  },
+  "uterus_adenomyosis_side.glb": {
+    "path": "models/gynaec/uterus/uterus_adenomyosis_side.glb",
+    "token": "d0713ecc-7588-4993-81bc-a059f30aae53"
+  },
+  "uterus_endo_ca_front.glb": {
+    "path": "models/endometrium/uterus_endo_ca_front.glb",
+    "token": "c601aaf1-a471-4560-a897-35277121b7d6"
+  },
+  "uterus_endo_ca_side.glb": {
+    "path": "models/endometrium/uterus_endo_ca_side.glb",
+    "token": "8f7cc85d-3610-4105-bd1b-92d665209ff1"
+  },
+  "uterus_endo_cystic_front.glb": {
+    "path": "models/endometrium/uterus_endo_cystic_front.glb",
+    "token": "4bb10088-838c-4a15-9453-cfde36e466e9"
+  },
+  "uterus_endo_cystic_side.glb": {
+    "path": "models/endometrium/uterus_endo_cystic_side.glb",
+    "token": "2f9059f9-dac9-41f2-9990-7acf13e9ee42"
+  },
+  "uterus_endo_hyperplasia_front.glb": {
+    "path": "models/endometrium/uterus_endo_hyperplasia_front.glb",
+    "token": "16fb43ad-fa4f-425a-ba3a-9419fb200973"
+  },
+  "uterus_endo_hyperplasia_side.glb": {
+    "path": "models/endometrium/uterus_endo_hyperplasia_side.glb",
+    "token": "270ca4ab-2a44-4ed1-9e4d-62951f640605"
+  },
+  "uterus_endo_normal_front.glb": {
+    "path": "models/endometrium/uterus_endo_normal_front.glb",
+    "token": "22d97b43-734b-4a07-9652-f2402c16ceec"
+  },
+  "uterus_endo_normal_side.glb": {
+    "path": "models/endometrium/uterus_endo_normal_side.glb",
+    "token": "7f8a4545-c205-4ec6-b3ea-286d9a7af208"
+  },
+  "uterus_endo_polyp_front.glb": {
+    "path": "models/endometrium/uterus_endo_polyp_front.glb",
+    "token": "383f21e6-83e1-404c-aaeb-44708f81116f"
+  },
+  "uterus_endo_polyp_side.glb": {
+    "path": "models/endometrium/uterus_endo_polyp_side.glb",
+    "token": "1d8eea0d-5eab-415a-9bf2-2da9a72399b9"
+  },
+  "uterus_endometriosis_front.glb": {
+    "path": "models/gynaec/uterus/uterus_endometriosis_front.glb",
+    "token": "e3b61d0f-ce66-4951-9059-65096d165f3e"
+  }
+}
