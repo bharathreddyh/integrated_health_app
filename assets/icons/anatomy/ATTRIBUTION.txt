@@ -1,0 +1,4 @@
+Anatomical category icons in this folder are from Health Icons
+(https://healthicons.org), by Resolve to Save Lives, released under the
+MIT License and free to use. Some filenames were renamed to match this
+app's medical categories; the artwork is unmodified.

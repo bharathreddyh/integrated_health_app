@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import '../../config/model_3d_config.dart';
+import '../../widgets/category_icon.dart';
 import 'model_category_screen.dart';
 
 class Models3DScreen extends StatefulWidget {
@@ -401,16 +402,7 @@ class _Models3DScreenState extends State<Models3DScreen> {
                     ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: category.materialIcon != null
-                      ? Icon(
-                          category.materialIcon,
-                          size: 28,
-                          color: category.color,
-                        )
-                      : Text(
-                          category.icon,
-                          style: const TextStyle(fontSize: 28),
-                        ),
+                  child: CategoryIcon(category: category, size: 28),
                 ),
                 const SizedBox(height: 10),
                 // Title

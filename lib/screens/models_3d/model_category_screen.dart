@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import '../../config/model_3d_config.dart';
+import '../../widgets/category_icon.dart';
 import '../../services/favorites_service.dart';
 import '../../services/model_3d_service.dart';
 import '../../services/model_catalog_service.dart';
@@ -214,16 +215,8 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
                           children: [
                             Row(
                               children: [
-                                widget.category.materialIcon != null
-                                    ? Icon(
-                                        widget.category.materialIcon,
-                                        size: 24,
-                                        color: widget.category.color,
-                                      )
-                                    : Text(
-                                        widget.category.icon,
-                                        style: const TextStyle(fontSize: 24),
-                                      ),
+                                CategoryIcon(
+                                    category: widget.category, size: 24),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(

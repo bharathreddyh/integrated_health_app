@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../config/model_3d_config.dart';
+import '../widgets/category_icon.dart';
 import '../services/model_3d_service.dart';
 import '../services/annotation_sync_service.dart';
 import 'models_3d/model_compare_screen.dart';
@@ -2044,6 +2045,7 @@ class _ModelPickerSheetState extends State<_ModelPickerSheet> {
             description: category.description,
             icon: category.icon,
             materialIcon: category.materialIcon,
+            iconAsset: category.iconAsset,
             color: category.color,
             models: filteredModels,
           );
@@ -2176,11 +2178,7 @@ class _ModelPickerSheetState extends State<_ModelPickerSheet> {
                               color: category.color.withOpacity(0.1),
                               child: Row(
                                 children: [
-                                  category.materialIcon != null
-                                      ? Icon(category.materialIcon,
-                                          size: 20, color: category.color)
-                                      : Text(category.icon,
-                                          style: const TextStyle(fontSize: 20)),
+                                  CategoryIcon(category: category, size: 20),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(

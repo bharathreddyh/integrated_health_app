@@ -89,6 +89,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/icons/anatomy/
     - assets/images/thyroid/anatomy/
     - assets/images/model_thumbnails/
 
