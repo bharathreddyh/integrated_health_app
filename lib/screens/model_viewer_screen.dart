@@ -57,6 +57,9 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
   // Drawing visibility toggle
   bool _showDrawings = true;
 
+  // Auto-rotate toggle (model spins by default)
+  bool _autoRotate = true;
+
   // Annotation visibility toggle
   bool _showAnnotations = true;
 
@@ -418,9 +421,18 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
       _webController?.runJavaScript(
         "var mv = document.querySelector('model-viewer');"
         "mv.setAttribute('camera-controls', '');"
-        "mv.setAttribute('auto-rotate', '');",
+        "${_autoRotate ? "mv.setAttribute('auto-rotate', '');" : ""}",
       );
     }
+  }
+
+  void _toggleAutoRotate() {
+    setState(() => _autoRotate = !_autoRotate);
+    _webController?.runJavaScript(
+      _autoRotate
+          ? "document.querySelector('model-viewer').setAttribute('auto-rotate', '');"
+          : "document.querySelector('model-viewer').removeAttribute('auto-rotate');",
+    );
   }
 
   void _undo() {
@@ -984,7 +996,7 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
     id="viewer"
     src="http://127.0.0.1:$port/model.glb"
     alt="${widget.title}"
-    auto-rotate
+    ${_autoRotate ? 'auto-rotate' : ''}
     camera-controls
     shadow-intensity="1"
     interaction-prompt="auto"
@@ -1306,6 +1318,14 @@ $hotspotsHtml
                 icon: const Icon(Icons.photo_library_outlined),
                 tooltip: 'Saved images',
                 onPressed: _viewSavedImages,
+              ),
+              IconButton(
+                icon: Icon(
+                  _autoRotate ? Icons.sync : Icons.sync_disabled,
+                  color: _autoRotate ? Colors.green : null,
+                ),
+                tooltip: _autoRotate ? 'Stop rotation' : 'Auto rotate',
+                onPressed: _toggleAutoRotate,
               ),
               IconButton(
                 icon: const Icon(Icons.refresh),
