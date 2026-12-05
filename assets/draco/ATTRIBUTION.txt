@@ -1,0 +1,1 @@
+Draco ships under Apache-2.0 (three.js bundle)

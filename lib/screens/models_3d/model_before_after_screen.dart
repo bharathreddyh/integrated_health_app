@@ -261,6 +261,9 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
             }
             request.response.statusCode = 404;
             await request.response.close();
+          } else if (request.uri.path.startsWith('/draco/')) {
+            // Bundled Draco decoder so compressed models render offline.
+            await _serveDracoAsset(request, request.uri.path);
           } else if (request.uri.path == '/') {
             request.response.headers.set('Content-Type', 'text/html');
             request.response.write(_buildHtml(port, label, hasLocalJs: modelViewerJsPath != null));
@@ -406,6 +409,30 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
 ''';
   }
 
+  /// Serves a bundled Draco decoder file from the Flutter asset bundle so
+  /// compressed (KHR_draco_mesh_compression) models render offline.
+  Future<void> _serveDracoAsset(HttpRequest request, String path) async {
+    try {
+      final name = path.substring('/draco/'.length);
+      if (name.isEmpty || name.contains('/') || name.contains('..')) {
+        request.response.statusCode = 404;
+        await request.response.close();
+        return;
+      }
+      final data = await rootBundle.load('assets/draco/$name');
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final contentType =
+          name.endsWith('.wasm') ? 'application/wasm' : 'application/javascript';
+      request.response.headers.set('Content-Type', contentType);
+      request.response.headers.set('Access-Control-Allow-Origin', '*');
+      request.response.add(bytes);
+      await request.response.close();
+    } catch (_) {
+      request.response.statusCode = 404;
+      await request.response.close();
+    }
+  }
+
   String _buildHtml(int port, String title, {bool hasLocalJs = true}) {
     final jsUrl = hasLocalJs
         ? 'http://127.0.0.1:$port/model-viewer.min.js'
@@ -417,6 +444,12 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <script type="module" src="$jsUrl"></script>
+  <script type="module">
+    // Locally-served Draco decoder so compressed models render offline.
+    customElements.whenDefined('model-viewer').then(function(mv) {
+      mv.dracoDecoderLocation = 'http://127.0.0.1:$port/draco/';
+    });
+  </script>
   <style>
     * { margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #0A1628; }

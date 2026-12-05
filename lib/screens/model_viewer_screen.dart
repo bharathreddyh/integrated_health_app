@@ -208,6 +208,30 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
     super.dispose();
   }
 
+  /// Serves a bundled Draco decoder file (draco_wasm_wrapper.js /
+  /// draco_decoder.wasm) from the Flutter asset bundle over the local server.
+  Future<void> _serveDracoAsset(HttpRequest request, String path) async {
+    try {
+      final name = path.substring('/draco/'.length);
+      if (name.isEmpty || name.contains('/') || name.contains('..')) {
+        request.response.statusCode = 404;
+        await request.response.close();
+        return;
+      }
+      final data = await rootBundle.load('assets/draco/$name');
+      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final contentType =
+          name.endsWith('.wasm') ? 'application/wasm' : 'application/javascript';
+      request.response.headers.set('Content-Type', contentType);
+      request.response.headers.set('Access-Control-Allow-Origin', '*');
+      request.response.add(bytes);
+      await request.response.close();
+    } catch (_) {
+      request.response.statusCode = 404;
+      await request.response.close();
+    }
+  }
+
   Future<void> _loadModel() async {
     setState(() {
       _state = _LoadState.loading;
@@ -279,6 +303,10 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
         }
         request.response.statusCode = 404;
         await request.response.close();
+      } else if (request.uri.path.startsWith('/draco/')) {
+        // Bundled Draco decoder so KHR_draco_mesh_compression models render
+        // offline (model-viewer otherwise fetches the decoder from the web).
+        await _serveDracoAsset(request, request.uri.path);
       } else if (request.uri.path == '/') {
         request.response.headers.set('Content-Type', 'text/html');
         request.response.write(_buildHtml(port, hasLocalJs: modelViewerJsPath != null));
@@ -756,6 +784,14 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <script type="module" src="$jsUrl"></script>
+  <script type="module">
+    // Point model-viewer at the locally-served Draco decoder so compressed
+    // (KHR_draco_mesh_compression) models render offline. Must run before the
+    // model finishes downloading; whenDefined resolves long before that.
+    customElements.whenDefined('model-viewer').then(function(mv) {
+      mv.dracoDecoderLocation = 'http://127.0.0.1:$port/draco/';
+    });
+  </script>
   <style>
     * { margin: 0; padding: 0; }
     html, body {

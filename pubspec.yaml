@@ -90,6 +90,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/icons/anatomy/
+    - assets/draco/
     - assets/images/thyroid/anatomy/
     - assets/images/model_thumbnails/
 
