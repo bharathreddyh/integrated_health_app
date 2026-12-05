@@ -407,25 +407,80 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <style>
-    * { margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0A1628; display: flex; align-items: center; justify-content: center; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0A1628; }
+    #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
     video {
       width: 100%;
       height: 100%;
       object-fit: contain;
       background: #0A1628;
     }
+    /* Modern tap-to-play overlay */
+    #overlay {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      background: radial-gradient(ellipse at center, rgba(2,6,23,0.15) 0%, rgba(2,6,23,0.45) 100%);
+      transition: opacity .25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-btn {
+      width: 92px; height: 92px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(37, 99, 235, 0.92);
+      box-shadow: 0 10px 34px rgba(0,0,0,0.45), 0 0 0 10px rgba(255,255,255,0.08);
+      transition: transform .18s ease, background .18s ease;
+    }
+    #overlay:active .play-btn { transform: scale(0.92); background: rgba(29,78,216,0.95); }
+    .play-btn svg { width: 40px; height: 40px; margin-left: 5px; } /* optical centering */
+    /* Soft pulsing ring to draw the eye, stops once playing */
+    .pulse {
+      position: absolute; width: 92px; height: 92px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5);
+      animation: pulse 2s ease-out infinite;
+    }
+    @keyframes pulse {
+      0%   { transform: scale(1);   opacity: .7; }
+      100% { transform: scale(1.8); opacity: 0;  }
+    }
   </style>
 </head>
 <body>
-  <video
-    src="http://127.0.0.1:$port/video.mp4"
-    loop
-    muted
-    playsinline
-    controls
-    preload="metadata">
-  </video>
+  <div id="stage">
+    <video id="vid"
+      src="http://127.0.0.1:$port/video.mp4"
+      loop
+      muted
+      playsinline
+      preload="metadata">
+    </video>
+    <div id="overlay">
+      <span class="pulse"></span>
+      <div class="play-btn">
+        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 5.14v13.72c0 .83.93 1.33 1.63.87l10.3-6.86a1.04 1.04 0 0 0 0-1.74L9.63 4.27A1.04 1.04 0 0 0 8 5.14z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    var vid = document.getElementById('vid');
+    var overlay = document.getElementById('overlay');
+    function showOverlay() { overlay.classList.remove('hidden'); }
+    function hideOverlay() { overlay.classList.add('hidden'); }
+    function toggle() {
+      if (vid.paused) { vid.play(); } else { vid.pause(); }
+    }
+    overlay.addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
+    // Tap anywhere on the video to pause/resume once it's playing.
+    vid.addEventListener('click', toggle);
+    vid.addEventListener('play', hideOverlay);
+    vid.addEventListener('playing', hideOverlay);
+    vid.addEventListener('pause', showOverlay);
+    vid.addEventListener('ended', showOverlay);
+  </script>
 </body>
 </html>
 ''';
