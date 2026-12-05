@@ -2043,6 +2043,7 @@ class _ModelPickerSheetState extends State<_ModelPickerSheet> {
             name: category.name,
             description: category.description,
             icon: category.icon,
+            materialIcon: category.materialIcon,
             color: category.color,
             models: filteredModels,
           );
@@ -2175,7 +2176,11 @@ class _ModelPickerSheetState extends State<_ModelPickerSheet> {
                               color: category.color.withOpacity(0.1),
                               child: Row(
                                 children: [
-                                  Text(category.icon, style: const TextStyle(fontSize: 20)),
+                                  category.materialIcon != null
+                                      ? Icon(category.materialIcon,
+                                          size: 20, color: category.color)
+                                      : Text(category.icon,
+                                          style: const TextStyle(fontSize: 20)),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(

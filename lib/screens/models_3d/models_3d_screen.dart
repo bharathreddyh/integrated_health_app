@@ -401,10 +401,16 @@ class _Models3DScreenState extends State<Models3DScreen> {
                     ),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(
-                    category.icon,
-                    style: const TextStyle(fontSize: 28),
-                  ),
+                  child: category.materialIcon != null
+                      ? Icon(
+                          category.materialIcon,
+                          size: 28,
+                          color: category.color,
+                        )
+                      : Text(
+                          category.icon,
+                          style: const TextStyle(fontSize: 28),
+                        ),
                 ),
                 const SizedBox(height: 10),
                 // Title

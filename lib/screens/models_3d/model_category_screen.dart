@@ -214,10 +214,16 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
                           children: [
                             Row(
                               children: [
-                                Text(
-                                  widget.category.icon,
-                                  style: const TextStyle(fontSize: 24),
-                                ),
+                                widget.category.materialIcon != null
+                                    ? Icon(
+                                        widget.category.materialIcon,
+                                        size: 24,
+                                        color: widget.category.color,
+                                      )
+                                    : Text(
+                                        widget.category.icon,
+                                        style: const TextStyle(fontSize: 24),
+                                      ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(

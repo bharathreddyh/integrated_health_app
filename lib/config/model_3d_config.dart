@@ -78,6 +78,9 @@ class Model3DCategory {
   final String name;
   final String description;
   final String icon;
+  /// Optional Material vector icon. When set, UI renders this instead of the
+  /// emoji [icon] so category tiles look like app icons, not emoji glyphs.
+  final IconData? materialIcon;
   final Color color;
   final List<Model3DItem> models;
 
@@ -86,6 +89,7 @@ class Model3DCategory {
     required this.name,
     required this.description,
     required this.icon,
+    this.materialIcon,
     required this.color,
     required this.models,
   });
@@ -104,6 +108,7 @@ class Model3DConfig {
       name: 'Gynaecology',
       description: 'Female reproductive system anatomy and pathology',
       icon: '🌸',
+      materialIcon: Icons.female,
       color: Color(0xFFEC4899),
       models: [
         // Fibroids
@@ -401,6 +406,7 @@ class Model3DConfig {
     Model3DCategory(
       id: 'obstetric',
       name: 'Obstetric',
+      materialIcon: Icons.pregnant_woman,
       description: 'Pregnancy and placental normal and abnormal models',
       icon: '🤰',
       color: Color(0xFF4FA3FF),
@@ -612,6 +618,7 @@ class Model3DConfig {
       name: 'Cardiovascular',
       description: 'Heart and blood vessel anatomy',
       icon: '❤️',
+      materialIcon: Icons.favorite,
       color: Color(0xFFEF4444),
       models: [
         Model3DItem(
@@ -637,6 +644,7 @@ class Model3DConfig {
       name: 'Renal System',
       description: 'Kidney and urinary tract anatomy',
       icon: '💎',
+      materialIcon: Icons.water_drop,
       color: Color(0xFFF59E0B),
       models: [
         Model3DItem(
@@ -662,6 +670,7 @@ class Model3DConfig {
       name: 'Respiratory',
       description: 'Lungs and airway anatomy',
       icon: '💨',
+      materialIcon: Icons.air,
       color: Color(0xFF4FA3FF),
       models: [
         Model3DItem(
@@ -680,6 +689,7 @@ class Model3DConfig {
       name: 'Neurological',
       description: 'Brain and nervous system anatomy',
       icon: '🧠',
+      materialIcon: Icons.psychology,
       color: Color(0xFF8B5CF6),
       models: [
         Model3DItem(
@@ -698,6 +708,7 @@ class Model3DConfig {
       name: 'Hepatobiliary',
       description: 'Liver and biliary system anatomy',
       icon: '🔶',
+      materialIcon: Icons.hexagon,
       color: Color(0xFF10B981),
       models: [
         Model3DItem(
@@ -716,6 +727,7 @@ class Model3DConfig {
       name: 'Musculoskeletal',
       description: 'Bones, joints, and muscles',
       icon: '🦴',
+      materialIcon: Icons.accessibility_new,
       color: Color(0xFF6366F1),
       models: [
         Model3DItem(
@@ -734,6 +746,7 @@ class Model3DConfig {
       name: 'Endocrine',
       description: 'Thyroid, adrenal, and other glands',
       icon: '🦋',
+      materialIcon: Icons.local_hospital,
       color: Color(0xFFF97316),
       models: [
         Model3DItem(
