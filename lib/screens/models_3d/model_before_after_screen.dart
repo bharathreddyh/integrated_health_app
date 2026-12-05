@@ -897,8 +897,11 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(_showLabels ? Icons.label : Icons.label_off_outlined),
-            tooltip: _showLabels ? 'Hide labels' : 'Show labels',
+            icon: Icon(
+              _showLabels ? Icons.label : Icons.label_off_outlined,
+              color: _showLabels ? Colors.green : null,
+            ),
+            tooltip: _showLabels ? 'Hide annotations' : 'Show annotations',
             onPressed: () => setState(() => _showLabels = !_showLabels),
           ),
           IconButton(
@@ -1248,21 +1251,10 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               Positioned(
                 bottom: 12,
                 right: 12,
-                child: Material(
-                  color: Colors.black.withOpacity(0.6),
-                  borderRadius: BorderRadius.circular(8),
-                  child: InkWell(
-                    onTap: _exitFullscreen,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      child: const Icon(
-                        Icons.fullscreen_exit,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                  ),
+                child: _buildZoomButton(
+                  icon: Icons.fullscreen_exit,
+                  onPressed: _exitFullscreen,
+                  tooltip: 'Exit fullscreen',
                 ),
               ),
           ],
@@ -1450,21 +1442,10 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
           Positioned(
             bottom: 12,
             right: 12,
-            child: Material(
-              color: Colors.black.withOpacity(0.6),
-              borderRadius: BorderRadius.circular(8),
-              child: InkWell(
-                onTap: () => _enterFullscreen(isBefore),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  child: const Icon(
-                    Icons.fullscreen,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-              ),
+            child: _buildZoomButton(
+              icon: Icons.fullscreen,
+              onPressed: () => _enterFullscreen(isBefore),
+              tooltip: 'Fullscreen',
             ),
           ),
       ],
