@@ -106,6 +106,28 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     }
   }
 
+  /// Clears the cached file(s) for this comparison/video model and downloads
+  /// fresh copies — use after the model has been re-uploaded to Firebase.
+  Future<void> _reDownloadAll() async {
+    final names = <String?>[
+      _hasVideo ? widget.model.modelFileName : widget.model.beforeModelFileName,
+      _hasVideo ? widget.model.videoFileName : widget.model.afterModelFileName,
+    ];
+    for (final n in names) {
+      if (n != null) {
+        try {
+          await _service.clearAssetCache(n, ext: _hasVideo && n == widget.model.videoFileName ? 'mp4' : 'glb');
+        } catch (_) {}
+      }
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Re-downloading latest model...'), duration: Duration(seconds: 2)),
+      );
+    }
+    await _loadBothModels();
+  }
+
   Future<void> _loadModel({required bool isBefore}) async {
     final modelFileName = _hasVideo && isBefore
         ? widget.model.modelFileName
@@ -823,6 +845,11 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
             icon: Icon(_showLabels ? Icons.label : Icons.label_off_outlined),
             tooltip: _showLabels ? 'Hide labels' : 'Show labels',
             onPressed: () => setState(() => _showLabels = !_showLabels),
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Re-download model',
+            onPressed: _reDownloadAll,
           ),
         ],
       ),
