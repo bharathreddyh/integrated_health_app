@@ -306,6 +306,18 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
           }
         },
       )
+      ..addJavaScriptChannel(
+        'RetryBridge',
+        onMessageReceived: (message) async {
+          // The model failed to render (or is taking too long) and the user
+          // tapped Retry inside the viewer. Clear the cached file and run the
+          // full load again so the model is re-downloaded fresh.
+          if (message.message == 'retry' && mounted) {
+            await _service.clearAssetCache(widget.modelName);
+            _loadModel();
+          }
+        },
+      )
       ..loadRequest(Uri.parse('http://127.0.0.1:$port/'));
 
     if (mounted) {
@@ -766,6 +778,40 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
       font-size: 16px;
       z-index: 10;
     }
+    /* Inline error / retry card shown when the model fails to render. */
+    #errorCard {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 86%;
+      max-width: 360px;
+      box-sizing: border-box;
+      padding: 22px 24px;
+      background: #141E38;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      font-family: sans-serif;
+      text-align: center;
+      z-index: 20;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+    }
+    #errorCard .ec-icon { font-size: 34px; line-height: 1; margin-bottom: 10px; }
+    #errorCard .ec-title { color: #E2E8F0; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    #errorCard .ec-msg { color: #94A3B8; font-size: 13px; line-height: 1.4; margin-bottom: 18px; word-break: break-word; }
+    #errorCard button {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      background: #2563EB;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: sans-serif;
+      padding: 11px 26px;
+      border-radius: 10px;
+    }
+    #errorCard button:active { background: #1D4ED8; }
     /* Annotation hotspot styles */
     .hotspot {
       display: block;
@@ -891,6 +937,12 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
 </head>
 <body>
   <div id="loading">Loading 3D model...</div>
+  <div id="errorCard">
+    <div class="ec-icon">&#9888;&#65039;</div>
+    <div class="ec-title">Model didn't load</div>
+    <div class="ec-msg" id="errorMsg">The 3D model couldn't be displayed.</div>
+    <button onclick="requestRetry()">Re-download &amp; retry</button>
+  </div>
   <model-viewer
     id="viewer"
     src="http://127.0.0.1:$port/model.glb"
@@ -909,9 +961,44 @@ $hotspotsHtml
   <script>
     var modelViewer = document.getElementById('viewer');
     var editMode = false;
+    var modelLoaded = false;
+    var slowTimer = null;
+
+    // Ask Flutter to clear the cached file and re-download this model.
+    function requestRetry() {
+      try {
+        var b = document.getElementById('errorCard');
+        b.querySelector('.ec-title').textContent = 'Re-downloading...';
+        b.querySelector('#errorMsg').textContent = 'Fetching a fresh copy of the model.';
+        var btn = b.querySelector('button');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      } catch (e) {}
+      try { RetryBridge.postMessage('retry'); } catch (e) {}
+    }
+
+    // Show the inline error / retry card with a message.
+    function showErrorCard(title, msg) {
+      if (modelLoaded) return;
+      document.getElementById('loading').style.display = 'none';
+      var card = document.getElementById('errorCard');
+      if (title) card.querySelector('.ec-title').textContent = title;
+      if (msg) card.querySelector('#errorMsg').textContent = msg;
+      card.style.display = 'block';
+    }
+
+    // If the model hasn't rendered after 30s, offer a user-triggered retry.
+    // No auto-reload: large uncompressed models can legitimately take a while,
+    // and an automatic reload would interrupt a slow-but-working load.
+    slowTimer = setTimeout(function() {
+      showErrorCard("Still loading…",
+        "This is taking longer than expected. You can wait, or re-download the model.");
+    }, 30000);
 
     modelViewer.addEventListener('load', function() {
+      modelLoaded = true;
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       document.getElementById('loading').style.display = 'none';
+      document.getElementById('errorCard').style.display = 'none';
       // Position labels after a delay to ensure hotspots are rendered
       setTimeout(positionLabels, 100);
       setTimeout(positionLabels, 500);
@@ -919,8 +1006,10 @@ $hotspotsHtml
       setTimeout(setupModelLabels, 300);
     });
 
-    // Diagnostic: surface a decode/render error instead of hanging on "Loading".
+    // Surface a decode/render error as an inline card with a Retry button
+    // instead of hanging on "Loading".
     modelViewer.addEventListener('error', function(event) {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       var msg = 'unknown';
       try {
         if (event && event.detail && event.detail.sourceError && event.detail.sourceError.message) {
@@ -929,9 +1018,7 @@ $hotspotsHtml
           msg = event.detail.type;
         }
       } catch (e) {}
-      var el = document.getElementById('loading');
-      el.style.display = 'block';
-      el.textContent = 'Could not display model: ' + msg;
+      showErrorCard("Model didn't load", 'Could not display model: ' + msg);
     });
 
     // Determine label position based on marker's SCREEN position (not model normals)

@@ -277,6 +277,24 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
       final controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setBackgroundColor(const Color(0xFF0A1628))
+        ..addJavaScriptChannel(
+          'RetryBridge',
+          onMessageReceived: (message) async {
+            // The model in this panel failed to render (or is taking too
+            // long). Clear its cached file and load it again fresh.
+            if (message.message == 'retry' && mounted) {
+              final fileName = _hasVideo && isBefore
+                  ? widget.model.modelFileName
+                  : (isBefore
+                      ? widget.model.beforeModelFileName
+                      : widget.model.afterModelFileName);
+              if (fileName != null) {
+                await _service.clearAssetCache(fileName);
+              }
+              _loadModel(isBefore: isBefore);
+            }
+          },
+        )
         ..loadRequest(Uri.parse('http://127.0.0.1:$port/'));
 
       if (mounted) {
@@ -416,10 +434,43 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
       font-size: 14px;
       z-index: 10;
     }
+    #errorCard {
+      display: none;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 88%;
+      max-width: 300px;
+      box-sizing: border-box;
+      padding: 18px 18px;
+      background: #141E38;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      font-family: sans-serif;
+      text-align: center;
+      z-index: 20;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    }
+    #errorCard .ec-icon { font-size: 28px; line-height: 1; margin-bottom: 8px; }
+    #errorCard .ec-title { color: #E2E8F0; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+    #errorCard .ec-msg { color: #94A3B8; font-size: 12px; line-height: 1.4; margin-bottom: 14px; word-break: break-word; }
+    #errorCard button {
+      appearance: none; border: none; cursor: pointer;
+      background: #2563EB; color: #fff;
+      font-size: 13px; font-weight: 600; font-family: sans-serif;
+      padding: 9px 20px; border-radius: 9px;
+    }
+    #errorCard button:active { background: #1D4ED8; }
   </style>
 </head>
 <body>
   <div id="loading">Loading...</div>
+  <div id="errorCard">
+    <div class="ec-icon">&#9888;&#65039;</div>
+    <div class="ec-title">Model didn't load</div>
+    <div class="ec-msg" id="errorMsg">The 3D model couldn't be displayed.</div>
+    <button onclick="requestRetry()">Re-download &amp; retry</button>
+  </div>
   <model-viewer
     src="http://127.0.0.1:$port/model.glb"
     alt="$title"
@@ -435,8 +486,53 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     loading="lazy">
   </model-viewer>
   <script>
-    document.querySelector('model-viewer').addEventListener('load', function() {
+    var mv = document.querySelector('model-viewer');
+    var modelLoaded = false;
+    var slowTimer = null;
+
+    function requestRetry() {
+      try {
+        var b = document.getElementById('errorCard');
+        b.querySelector('.ec-title').textContent = 'Re-downloading...';
+        b.querySelector('#errorMsg').textContent = 'Fetching a fresh copy.';
+        var btn = b.querySelector('button');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+      } catch (e) {}
+      try { RetryBridge.postMessage('retry'); } catch (e) {}
+    }
+
+    function showErrorCard(title, msg) {
+      if (modelLoaded) return;
       document.getElementById('loading').style.display = 'none';
+      var card = document.getElementById('errorCard');
+      if (title) card.querySelector('.ec-title').textContent = title;
+      if (msg) card.querySelector('#errorMsg').textContent = msg;
+      card.style.display = 'block';
+    }
+
+    slowTimer = setTimeout(function() {
+      showErrorCard("Still loading…",
+        "Taking longer than expected. You can wait, or re-download.");
+    }, 30000);
+
+    mv.addEventListener('load', function() {
+      modelLoaded = true;
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('errorCard').style.display = 'none';
+    });
+
+    mv.addEventListener('error', function(event) {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      var msg = 'unknown';
+      try {
+        if (event && event.detail && event.detail.sourceError && event.detail.sourceError.message) {
+          msg = event.detail.sourceError.message;
+        } else if (event && event.detail && event.detail.type) {
+          msg = event.detail.type;
+        }
+      } catch (e) {}
+      showErrorCard("Model didn't load", 'Could not display model: ' + msg);
     });
   </script>
 </body>
