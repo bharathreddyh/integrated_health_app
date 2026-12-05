@@ -1241,6 +1241,30 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
                   ),
                 ),
               ),
+            // Minimise (exit fullscreen) — placed in the SAME bottom-right
+            // corner as the maximise button in the panel, so the toggle stays
+            // in one predictable spot.
+            if (!_drawMode && !_hideUIForCapture)
+              Positioned(
+                bottom: 12,
+                right: 12,
+                child: Material(
+                  color: Colors.black.withOpacity(0.6),
+                  borderRadius: BorderRadius.circular(8),
+                  child: InkWell(
+                    onTap: _exitFullscreen,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      child: const Icon(
+                        Icons.fullscreen_exit,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
