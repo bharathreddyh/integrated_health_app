@@ -103,6 +103,14 @@
     "path": "models/uterus_mullerian/mullerian_bicornuate_unicollis.glb",
     "token": "664d6118-9026-4af1-b411-314affc17d09"
   },
+  "mullerian_didelphys.glb": {
+    "path": "models/uterus_mullerian/mullerian_didelphys.glb",
+    "token": "b18311da-03e3-4aeb-901a-4e6b6210eda9"
+  },
+  "mullerian_didelphys_no_septum.glb": {
+    "path": "models/uterus_mullerian/mullerian_didelphys_no_septum.glb",
+    "token": "d8a7c003-22e6-4074-8390-058dc00488a4"
+  },
   "mullerian_normal.glb": {
     "path": "models/uterus_mullerian/mullerian_normal.glb",
     "token": "96f8706c-d84c-4fba-ba34-c92d68b8f63a"
@@ -118,6 +126,14 @@
   "mullerian_unicornuate.glb": {
     "path": "models/uterus_mullerian/mullerian_unicornuate.glb",
     "token": "8c9e9254-2e62-4264-9960-3e9206a714ff"
+  },
+  "mullerian_unicornuate_rudiment_comm.glb": {
+    "path": "models/uterus_mullerian/mullerian_unicornuate_rudiment_comm.glb",
+    "token": "3c639e18-fec8-42e8-9805-8068cc0bbe76"
+  },
+  "mullerian_unicornuate_rudiment_noncomm.glb": {
+    "path": "models/uterus_mullerian/mullerian_unicornuate_rudiment_noncomm.glb",
+    "token": "ec999a2f-d240-4ed4-b763-a651753a01e6"
   },
   "normal_pregnancy.glb": {
     "path": "models/obs/early_pregnancy/normal_pregnancy.glb",
@@ -186,6 +202,10 @@
   "polyhydramnios_animation.mp4": {
     "path": "models/obs/hydramnios/polyhydramnios_animation.mp4",
     "token": "7ce8d351-c007-4a3c-a247-6431bfa81518"
+  },
+  "pregnancy_bicornuate.glb": {
+    "path": "models/gynaec/pregnancy_mullerian/pregnancy_bicornuate.glb",
+    "token": "c33905f2-a16e-4c8b-a425-6ae8550b8e87"
   },
   "previa_stage1.glb": {
     "path": "models/obs/placenta_previa/previa_stage1.glb",

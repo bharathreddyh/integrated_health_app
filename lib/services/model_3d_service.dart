@@ -476,6 +476,38 @@ class Model3DService {
           sizeBytes: 20 * 1024 * 1024,
         ),
         AssetInfo(
+          id: 'mullerian_didelphys',
+          name: 'Mullerian Didelphys',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_didelphys.glb?alt=media&token=b18311da-03e3-4aeb-901a-4e6b6210eda9',
+          sizeBytes: 7 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_didelphys_no_septum',
+          name: 'Mullerian Didelphys No Septum',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_didelphys_no_septum.glb?alt=media&token=d8a7c003-22e6-4074-8390-058dc00488a4',
+          sizeBytes: 7 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_unicornuate_rudiment_comm',
+          name: 'Mullerian Unicornuate Rudiment Comm',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_unicornuate_rudiment_comm.glb?alt=media&token=3c639e18-fec8-42e8-9805-8068cc0bbe76',
+          sizeBytes: 7 * 1024 * 1024,
+        ),
+        AssetInfo(
+          id: 'mullerian_unicornuate_rudiment_noncomm',
+          name: 'Mullerian Unicornuate Rudiment Noncomm',
+          systemId: 'gynaecology',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Futerus_mullerian%2Fmullerian_unicornuate_rudiment_noncomm.glb?alt=media&token=ec999a2f-d240-4ed4-b763-a651753a01e6',
+          sizeBytes: 7 * 1024 * 1024,
+        ),
+        AssetInfo(
           id: 'uterus',
           name: 'Normal Uterus',
           systemId: 'gynaecology',

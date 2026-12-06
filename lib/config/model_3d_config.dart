@@ -248,6 +248,38 @@ class Model3DConfig {
           tags: ['anomaly', 'mullerian'],
           subcategory: 'Mullerian Anomaly',
         ),
+        Model3DItem(
+          id: 'mullerian_didelphys',
+          name: 'Uterus Didelphys',
+          description: 'Complete duplication: two uterine cavities and two cervices, with a longitudinal vaginal septum',
+          modelFileName: 'mullerian_didelphys',
+          tags: ['anomaly', 'mullerian', 'didelphys'],
+          subcategory: 'Mullerian Anomaly',
+        ),
+        Model3DItem(
+          id: 'mullerian_didelphys_no_septum',
+          name: 'Uterus Didelphys (No Vaginal Septum)',
+          description: 'Two uterine cavities and two cervices without a vaginal septum',
+          modelFileName: 'mullerian_didelphys_no_septum',
+          tags: ['anomaly', 'mullerian', 'didelphys'],
+          subcategory: 'Mullerian Anomaly',
+        ),
+        Model3DItem(
+          id: 'mullerian_unicornuate_rudiment_comm',
+          name: 'Unicornuate with Communicating Rudimentary Horn',
+          description: 'Unicornuate uterus with a rudimentary horn whose cavity communicates with the main cavity',
+          modelFileName: 'mullerian_unicornuate_rudiment_comm',
+          tags: ['anomaly', 'mullerian', 'unicornuate', 'rudimentary horn'],
+          subcategory: 'Mullerian Anomaly',
+        ),
+        Model3DItem(
+          id: 'mullerian_unicornuate_rudiment_noncomm',
+          name: 'Unicornuate with Non-communicating Rudimentary Horn',
+          description: 'Unicornuate uterus with a cavitated rudimentary horn that does not communicate with the main cavity',
+          modelFileName: 'mullerian_unicornuate_rudiment_noncomm',
+          tags: ['anomaly', 'mullerian', 'unicornuate', 'rudimentary horn'],
+          subcategory: 'Mullerian Anomaly',
+        ),
         // Ovary
         Model3DItem(
           id: 'ovary_simple_cyst',
