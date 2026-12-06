@@ -483,7 +483,7 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
     final Map<String?, List<Model3DItem>> groupedModels = {};
 
     // Define the order of subcategories
-    const subcategoryOrder = ['Fibroids', 'Mullerian Anomaly', 'Ovary', 'Ovulation', 'Endometrium', 'Fetal Lie', 'Fetal Presentation', 'Amniotic Fluid', 'Placenta Previa', 'Placental Abruption', 'Twin Pregnancy', 'Ectopic Pregnancy', 'Early Pregnancy', 'Placental Pathology', 'Nuchal Cord'];
+    const subcategoryOrder = ['Fibroids', 'Mullerian Anomaly', 'Ovary', 'Ovulation', 'Endometrium', 'Fetal Lie', 'Fetal Presentation', 'Amniotic Fluid', 'Placenta Previa', 'Placental Abruption', 'Twin Pregnancy', 'Ectopic Pregnancy', 'Early Pregnancy', 'Placental Pathology', 'Nuchal Cord', 'Pregnancy in Mullerian Anomaly'];
 
     for (final model in _filteredModels) {
       final key = model.subcategory;

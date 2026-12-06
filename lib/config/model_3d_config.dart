@@ -616,6 +616,15 @@ class Model3DConfig {
           subcategory: 'Nuchal Cord',
           videoFileName: 'nuchal_cord_animation',
         ),
+        // Pregnancy in Mullerian Anomaly
+        Model3DItem(
+          id: 'pregnancy_bicornuate',
+          name: 'Pregnancy in Bicornuate Uterus',
+          description: 'Pregnancy developing in one horn of a bicornuate uterus',
+          modelFileName: 'pregnancy_bicornuate',
+          tags: ['pathology', 'pregnancy', 'mullerian', 'bicornuate'],
+          subcategory: 'Pregnancy in Mullerian Anomaly',
+        ),
       ],
     ),
 

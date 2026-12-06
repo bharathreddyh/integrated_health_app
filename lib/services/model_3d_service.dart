@@ -493,6 +493,14 @@ class Model3DService {
       icon: Icons.pregnant_woman,
       assets: [
         AssetInfo(
+          id: 'pregnancy_bicornuate',
+          name: 'Pregnancy in Bicornuate Uterus',
+          systemId: 'obstetric',
+          url:
+              'https://firebasestorage.googleapis.com/v0/b/integrated-health-app-285e9.firebasestorage.app/o/models%2Fgynaec%2Fpregnancy_mullerian%2Fpregnancy_bicornuate.glb?alt=media&token=c33905f2-a16e-4c8b-a425-6ae8550b8e87',
+          sizeBytes: 20 * 1024 * 1024,
+        ),
+        AssetInfo(
           id: 'cord_loop',
           name: 'Cord Loop',
           systemId: 'obstetric',
