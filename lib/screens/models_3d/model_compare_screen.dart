@@ -188,7 +188,7 @@ class _ModelCompareScreenState extends State<ModelCompareScreen> {
             request.response.statusCode = 404;
             await request.response.close();
           } else if (request.uri.path == '/') {
-            request.response.headers.set('Content-Type', 'text/html');
+            request.response.headers.set('Content-Type', 'text/html; charset=utf-8');
             request.response.write(_buildHtml(port, model.name));
             await request.response.close();
           } else {

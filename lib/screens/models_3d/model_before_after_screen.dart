@@ -305,7 +305,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
             // Bundled Draco decoder so compressed models render offline.
             await _serveDracoAsset(request, request.uri.path);
           } else if (request.uri.path == '/') {
-            request.response.headers.set('Content-Type', 'text/html');
+            request.response.headers.set('Content-Type', 'text/html; charset=utf-8');
             request.response.write(_buildHtml(port, label, hasLocalJs: modelViewerJsPath != null));
             await request.response.close();
           } else {
@@ -399,7 +399,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               await request.response.close();
             }
           } else if (request.uri.path == '/') {
-            request.response.headers.set('Content-Type', 'text/html');
+            request.response.headers.set('Content-Type', 'text/html; charset=utf-8');
             request.response.write(_buildVideoHtml(port));
             await request.response.close();
           } else {
@@ -675,7 +675,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     }
 
     slowTimer = setTimeout(function() {
-      showErrorCard("Still loading…",
+      showErrorCard("Still loading...",
         "Taking longer than expected. You can wait, or re-download.");
     }, 30000);
 

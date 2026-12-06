@@ -330,9 +330,22 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
         // offline (model-viewer otherwise fetches the decoder from the web).
         await _serveDracoAsset(request, request.uri.path);
       } else if (request.uri.path == '/') {
-        request.response.headers.set('Content-Type', 'text/html');
-        request.response.write(_buildHtml(port, hasLocalJs: modelViewerJsPath != null));
-        await request.response.close();
+        // Build the page first so any failure is caught and reported instead
+        // of leaving the WebView waiting forever on an unanswered request.
+        try {
+          final html = _buildHtml(port, hasLocalJs: modelViewerJsPath != null);
+          request.response.headers.set('Content-Type', 'text/html; charset=utf-8');
+          request.response.write(html);
+          await request.response.close();
+        } catch (e) {
+          _setViewerStatus('Viewer page error: $e');
+          try {
+            request.response.statusCode = 500;
+            request.response.headers.set('Content-Type', 'text/plain; charset=utf-8');
+            request.response.write('Viewer page error: $e');
+            await request.response.close();
+          } catch (_) {}
+        }
       } else {
         request.response.statusCode = 404;
         await request.response.close();
@@ -1093,7 +1106,7 @@ $hotspotsHtml
     // No auto-reload: large uncompressed models can legitimately take a while,
     // and an automatic reload would interrupt a slow-but-working load.
     slowTimer = setTimeout(function() {
-      showErrorCard("Still loading…",
+      showErrorCard("Still loading...",
         "This is taking longer than expected. You can wait, or re-download the model.");
     }, 30000);
 
@@ -1214,7 +1227,7 @@ $hotspotsHtml
       });
     }
 
-    // ── Baked-in GLB labels (EN_Label / EN_LabelBg materials) ──
+    // -- Baked-in GLB labels (EN_Label / EN_LabelBg materials) --
     // Some models carry their annotation labels as geometry sharing two
     // materials. We fade those materials to transparent to hide every label at
     // once (model-viewer has no node-visibility API). Fully guarded so it can

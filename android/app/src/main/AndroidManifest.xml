@@ -36,12 +36,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Use the Skia renderer instead of Impeller. Newer Flutter versions
-             default to Impeller on Android, which can leave platform-view
-             WebViews (the 3D model viewer) rendering blank on some devices. -->
-        <meta-data
-            android:name="io.flutter.embedding.android.EnableImpeller"
-            android:value="false" />
     </application>
 
     <queries>

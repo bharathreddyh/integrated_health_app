@@ -144,7 +144,7 @@ class _ModelThumbnailWidgetState extends State<ModelThumbnailWidget>
             }
             await request.response.close();
           } else if (request.uri.path == '/') {
-            request.response.headers.set('Content-Type', 'text/html');
+            request.response.headers.set('Content-Type', 'text/html; charset=utf-8');
             request.response.headers.set('Cache-Control', 'no-cache');
             request.response.write(_buildPreviewHtml(port));
             await request.response.close();
