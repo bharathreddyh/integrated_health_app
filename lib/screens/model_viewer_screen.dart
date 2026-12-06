@@ -15,6 +15,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../config/model_3d_config.dart';
 import '../widgets/category_icon.dart';
+import '../widgets/viewer_status_chip.dart';
 import '../services/model_3d_service.dart';
 import '../services/annotation_sync_service.dart';
 import 'models_3d/model_compare_screen.dart';
@@ -59,6 +60,24 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
 
   // Auto-rotate toggle (model spins by default)
   bool _autoRotate = true;
+
+  // On-screen viewer status/diagnostics; null once the model has rendered.
+  String? _viewerStatus;
+
+  void _setViewerStatus(String msg) {
+    if (!mounted) return;
+    // 'loaded' clears the status. Don't let a late "page loaded" overwrite a
+    // more specific message (progress / error) that already arrived.
+    if (msg == 'loaded') {
+      setState(() => _viewerStatus = null);
+      return;
+    }
+    if (msg.startsWith('Viewer page loaded') &&
+        _viewerStatus != 'Opening viewer...') {
+      return;
+    }
+    setState(() => _viewerStatus = msg);
+  }
 
   // Annotation visibility toggle
   bool _showAnnotations = true;
@@ -320,9 +339,19 @@ class _ModelViewerScreenState extends State<ModelViewerScreen> {
       }
     });
 
+    if (mounted) setState(() => _viewerStatus = 'Opening viewer...');
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF0A1628))
+      ..setNavigationDelegate(NavigationDelegate(
+        onPageFinished: (_) => _setViewerStatus('Viewer page loaded, starting 3D engine...'),
+        onWebResourceError: (e) => _setViewerStatus(
+            'Load error ${e.errorCode} (${e.errorType?.name ?? 'unknown'}): ${e.description}'),
+      ))
+      ..addJavaScriptChannel(
+        'StatusBridge',
+        onMessageReceived: (message) => _setViewerStatus(message.message),
+      )
       ..addJavaScriptChannel(
         'AnnotationBridge',
         onMessageReceived: (message) {
@@ -1013,6 +1042,31 @@ $hotspotsHtml
     var modelLoaded = false;
     var slowTimer = null;
 
+    // ---- Diagnostics: report each step to Flutter's on-screen status ----
+    function status(m) { try { StatusBridge.postMessage(m); } catch (e) {} }
+    status('Page running, starting 3D engine...');
+    window.addEventListener('error', function(e) {
+      status('Script error: ' + (e.message || (e.target && (e.target.src || e.target.href)) || 'unknown'));
+    }, true);
+    window.addEventListener('unhandledrejection', function(e) {
+      status('Error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+    });
+    customElements.whenDefined('model-viewer').then(function() {
+      if (!modelLoaded) status('3D engine ready, loading model...');
+    });
+    setTimeout(function() {
+      if (!customElements.get('model-viewer')) {
+        status('3D engine failed to start (library: $jsUrl)');
+        showErrorCard('3D engine failed to start',
+          'The 3D viewer library did not load. Library: $jsUrl');
+      }
+    }, 12000);
+    modelViewer.addEventListener('progress', function(e) {
+      if (modelLoaded) return;
+      var p = Math.round(((e.detail && e.detail.totalProgress) || 0) * 100);
+      status('Preparing model ' + p + '%');
+    });
+
     // Ask Flutter to clear the cached file and re-download this model.
     function requestRetry() {
       try {
@@ -1045,6 +1099,7 @@ $hotspotsHtml
 
     modelViewer.addEventListener('load', function() {
       modelLoaded = true;
+      status('loaded');
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       document.getElementById('loading').style.display = 'none';
       document.getElementById('errorCard').style.display = 'none';
@@ -1067,6 +1122,7 @@ $hotspotsHtml
           msg = event.detail.type;
         }
       } catch (e) {}
+      status('Model error: ' + msg);
       showErrorCard("Model didn't load", 'Could not display model: ' + msg);
     });
 
@@ -1507,6 +1563,15 @@ $hotspotsHtml
                     Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
                   },
           ),
+          // Viewer status (diagnostics) — Flutter-drawn, so it shows even if
+          // the WebView itself paints nothing. Hidden once the model renders.
+          if (_viewerStatus != null)
+            Positioned(
+              left: 12,
+              bottom: 12,
+              right: 90,
+              child: IgnorePointer(child: ViewerStatusChip(text: _viewerStatus!)),
+            ),
           // Drawing overlay
           if (_drawMode)
             Positioned.fill(

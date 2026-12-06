@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../config/model_3d_config.dart';
 import '../../services/model_3d_service.dart';
+import '../../widgets/viewer_status_chip.dart';
 
 class ModelBeforeAfterScreen extends StatefulWidget {
   final Model3DItem model;
@@ -52,6 +53,23 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
   bool _isFullscreen = false;
   bool _fullscreenIsBefore = true; // Which model is shown in fullscreen
   bool _autoRotate = true;
+
+  // On-screen viewer status per panel (true = before/left, false = after/right);
+  // null once that panel's model has rendered.
+  final Map<bool, String?> _panelStatus = {true: null, false: null};
+
+  void _setPanelStatus(bool isBefore, String msg) {
+    if (!mounted) return;
+    if (msg == 'loaded') {
+      setState(() => _panelStatus[isBefore] = null);
+      return;
+    }
+    if (msg.startsWith('Viewer page loaded') &&
+        _panelStatus[isBefore] != 'Opening viewer...') {
+      return;
+    }
+    setState(() => _panelStatus[isBefore] = msg);
+  }
 
   // Drawing state for fullscreen
   bool _drawMode = false;
@@ -299,9 +317,20 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
         }
       });
 
+      if (mounted) setState(() => _panelStatus[isBefore] = 'Opening viewer...');
       final controller = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setBackgroundColor(const Color(0xFF0A1628))
+        ..setNavigationDelegate(NavigationDelegate(
+          onPageFinished: (_) =>
+              _setPanelStatus(isBefore, 'Viewer page loaded, starting 3D engine...'),
+          onWebResourceError: (e) => _setPanelStatus(isBefore,
+              'Load error ${e.errorCode} (${e.errorType?.name ?? 'unknown'}): ${e.description}'),
+        ))
+        ..addJavaScriptChannel(
+          'StatusBridge',
+          onMessageReceived: (message) => _setPanelStatus(isBefore, message.message),
+        )
         ..addJavaScriptChannel(
           'RetryBridge',
           onMessageReceived: (message) async {
@@ -600,6 +629,31 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     var modelLoaded = false;
     var slowTimer = null;
 
+    // ---- Diagnostics: report each step to Flutter's on-screen status ----
+    function status(m) { try { StatusBridge.postMessage(m); } catch (e) {} }
+    status('Page running, starting 3D engine...');
+    window.addEventListener('error', function(e) {
+      status('Script error: ' + (e.message || (e.target && (e.target.src || e.target.href)) || 'unknown'));
+    }, true);
+    window.addEventListener('unhandledrejection', function(e) {
+      status('Error: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+    });
+    customElements.whenDefined('model-viewer').then(function() {
+      if (!modelLoaded) status('3D engine ready, loading model...');
+    });
+    setTimeout(function() {
+      if (!customElements.get('model-viewer')) {
+        status('3D engine failed to start (library: $jsUrl)');
+        showErrorCard('3D engine failed to start',
+          'The 3D viewer library did not load. Library: $jsUrl');
+      }
+    }, 12000);
+    mv.addEventListener('progress', function(e) {
+      if (modelLoaded) return;
+      var p = Math.round(((e.detail && e.detail.totalProgress) || 0) * 100);
+      status('Preparing model ' + p + '%');
+    });
+
     function requestRetry() {
       try {
         var b = document.getElementById('errorCard');
@@ -627,6 +681,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
 
     mv.addEventListener('load', function() {
       modelLoaded = true;
+      status('loaded');
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       document.getElementById('loading').style.display = 'none';
       document.getElementById('errorCard').style.display = 'none';
@@ -642,6 +697,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
           msg = event.detail.type;
         }
       } catch (e) {}
+      status('Model error: ' + msg);
       showErrorCard("Model didn't load", 'Could not display model: ' + msg);
     });
   </script>
@@ -1394,6 +1450,15 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
           _buildLoadingState(progress, color)
         else if (state == _LoadState.error)
           _buildErrorState(isBefore),
+
+        // Viewer status (diagnostics), hidden once the model renders.
+        if (state == _LoadState.ready && _panelStatus[isBefore] != null)
+          Positioned(
+            left: 12,
+            bottom: 12,
+            right: 64,
+            child: IgnorePointer(child: ViewerStatusChip(text: _panelStatus[isBefore]!)),
+          ),
 
         // Model Label
         if (_showLabels)
