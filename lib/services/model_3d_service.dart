@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:convert' as json;
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -909,27 +910,61 @@ class Model3DService {
   static const modelViewerVersion = '4.1.0';
 
   /// URL for the model-viewer web component JS library (version-pinned).
+  /// Only used as a last resort — the library ships inside the app as an asset.
   static const modelViewerJsUrl =
-      'https://unpkg.com/@google/model-viewer@$modelViewerVersion/dist/model-viewer.min.js';
+      'https://ajax.googleapis.com/ajax/libs/model-viewer/$modelViewerVersion/model-viewer.min.js';
+
+  static const _modelViewerJsFallbackUrls = [
+    modelViewerJsUrl,
+    'https://unpkg.com/@google/model-viewer@$modelViewerVersion/dist/model-viewer.min.js',
+  ];
+
+  /// Bundled copy of the library (byte-identical to the CDN v4.1.0 build).
+  static const _modelViewerJsAsset = 'assets/model-viewer/model-viewer.min.js';
 
   static const _modelViewerJsFileName =
       'model-viewer-$modelViewerVersion.min.js';
 
-  /// Get the cached path for model-viewer.min.js, downloading if needed.
-  /// Returns the local file path for serving via local HTTP server.
+  /// Smallest plausible size for the library; guards against a truncated or
+  /// error-page file left in the cache by an earlier failed download.
+  static const _modelViewerJsMinBytes = 500 * 1024;
+
+  /// Get a local file path for model-viewer.min.js (served to the WebView by
+  /// the local HTTP server). Uses the copy bundled in the app, so models
+  /// render on a fresh install with no internet; the network is only tried if
+  /// the bundled asset is somehow unavailable.
   Future<String> getModelViewerJsPath() async {
     final dir = await _cacheDir;
     final file = File('${dir.path}/$_modelViewerJsFileName');
-    if (await file.exists()) return file.path;
-
-    // Download and cache
-    final response = await http.get(Uri.parse(modelViewerJsUrl))
-        .timeout(const Duration(seconds: 20));
-    if (response.statusCode == 200) {
-      await file.writeAsBytes(response.bodyBytes);
+    if (await file.exists() && await file.length() >= _modelViewerJsMinBytes) {
       return file.path;
     }
-    throw Exception('Failed to download model-viewer.js: HTTP ${response.statusCode}');
+
+    // Step 1: bundled asset (no network needed).
+    try {
+      final data = await rootBundle.load(_modelViewerJsAsset);
+      await file.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
+      return file.path;
+    } catch (e) {
+      debugPrint('Bundled model-viewer.js unavailable, trying network: $e');
+    }
+
+    // Step 2: network fallbacks.
+    for (final url in _modelViewerJsFallbackUrls) {
+      try {
+        final response =
+            await http.get(Uri.parse(url)).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 200 &&
+            response.bodyBytes.length >= _modelViewerJsMinBytes) {
+          await file.writeAsBytes(response.bodyBytes, flush: true);
+          return file.path;
+        }
+      } catch (_) {}
+    }
+    throw Exception('model-viewer.js unavailable (bundled asset and network both failed)');
   }
 
   /// Check if the model-viewer JS is already cached locally.
