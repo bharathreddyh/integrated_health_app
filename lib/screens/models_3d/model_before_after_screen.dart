@@ -59,6 +59,17 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
   // Video support
   bool get _hasVideo => widget.model.videoFileName != null;
 
+  /// What each panel shows, used for captions, the fullscreen title badge,
+  /// the "View ..." switch button and screenshot names. Video pairs are a 3D
+  /// model + an animation (not before/after); comparison pairs use their own
+  /// labels (e.g. Front View / Side View).
+  String _panelLabel(bool isBefore) {
+    if (_hasVideo) return isBefore ? '3D Model' : 'Video';
+    return isBefore
+        ? (widget.model.beforeLabel ?? 'Before')
+        : (widget.model.afterLabel ?? 'After');
+  }
+
   // Fullscreen state
   bool _isFullscreen = false;
   bool _fullscreenIsBefore = true; // Which model is shown in fullscreen
@@ -282,8 +293,8 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
       }
       final port = server.port;
       final label = isBefore
-          ? (widget.model.beforeLabel ?? 'Before')
-          : (widget.model.afterLabel ?? 'After');
+          ? _panelLabel(true)
+          : _panelLabel(false);
 
       server.listen((request) async {
         try {
@@ -917,8 +928,8 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
 
       final nameController = TextEditingController();
       final modelLabel = _fullscreenIsBefore
-          ? (widget.model.beforeLabel ?? 'Before')
-          : (widget.model.afterLabel ?? 'After');
+          ? _panelLabel(true)
+          : _panelLabel(false);
       nameController.text = '${widget.model.name} - $modelLabel';
 
       final name = await showDialog<String>(
@@ -1041,7 +1052,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
                   // Before Model (or 3D Model in video mode)
                   Expanded(
                     child: _buildModelPanel(
-                      label: _hasVideo ? '3D Model' : (widget.model.beforeLabel ?? 'Before'),
+                      label: _panelLabel(true),
                       state: _beforeState,
                       progress: _beforeProgress,
                       controller: _beforeController,
@@ -1057,7 +1068,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
                   // After Model (or Video in video mode)
                   Expanded(
                     child: _buildModelPanel(
-                      label: _hasVideo ? 'Video' : (widget.model.afterLabel ?? 'After'),
+                      label: _panelLabel(false),
                       state: _afterState,
                       progress: _afterProgress,
                       controller: _afterController,
@@ -1081,11 +1092,11 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
     final state = _fullscreenIsBefore ? _beforeState : _afterState;
     final progress = _fullscreenIsBefore ? _beforeProgress : _afterProgress;
     final label = _fullscreenIsBefore
-        ? (widget.model.beforeLabel ?? 'Before')
-        : (widget.model.afterLabel ?? 'After');
+        ? _panelLabel(true)
+        : _panelLabel(false);
     final otherLabel = _fullscreenIsBefore
-        ? (widget.model.afterLabel ?? 'After')
-        : (widget.model.beforeLabel ?? 'Before');
+        ? _panelLabel(false)
+        : _panelLabel(true);
 
     return Scaffold(
       backgroundColor: const Color(0xFF050d1a),
@@ -1655,7 +1666,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               // Before label
               Expanded(
                 child: _buildStageLabel(
-                  _hasVideo ? '3D Model' : (widget.model.beforeLabel ?? 'Before'),
+                  _panelLabel(true),
                   Colors.blue,
                   false,
                 ),
@@ -1672,7 +1683,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               // After label
               Expanded(
                 child: _buildStageLabel(
-                  _hasVideo ? 'Video' : (widget.model.afterLabel ?? 'After'),
+                  _panelLabel(false),
                   Colors.orange,
                   true,
                 ),
