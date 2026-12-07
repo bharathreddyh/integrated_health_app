@@ -1344,7 +1344,7 @@ $hotspotsHtml
                     _showAnnotations ? Icons.label : Icons.label_off_outlined,
                     color: _showAnnotations ? Colors.green : null,
                   ),
-                  tooltip: _showAnnotations ? 'Hide annotations' : 'Show annotations',
+                  tooltip: _showAnnotations ? 'Hide labels' : 'Show labels',
                   onPressed: _toggleAnnotations,
                 ),
               // Add annotation mode
@@ -1390,7 +1390,7 @@ $hotspotsHtml
               ),
               IconButton(
                 icon: Icon(
-                  _autoRotate ? Icons.sync : Icons.sync_disabled,
+                  Icons.threesixty,
                   color: _autoRotate ? Colors.green : null,
                 ),
                 tooltip: _autoRotate ? 'Stop rotation' : 'Auto rotate',

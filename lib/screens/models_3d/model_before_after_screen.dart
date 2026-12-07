@@ -44,7 +44,17 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
   HttpServer? _afterServer;
 
   // UI controls
+  // Baked-in model labels (EN_Label / EN_LabelBg materials) on/off, applied to
+  // both panels. The toggle only appears once a loaded model has labels.
   bool _showLabels = true;
+  bool _hasModelLabels = false;
+
+  void _toggleModelLabels() {
+    setState(() => _showLabels = !_showLabels);
+    for (final c in [_beforeController, _afterController]) {
+      c?.runJavaScript('if (window.toggleModelLabels) toggleModelLabels($_showLabels);');
+    }
+  }
 
   // Video support
   bool get _hasVideo => widget.model.videoFileName != null;
@@ -328,6 +338,18 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               'Load error ${e.errorCode} (${e.errorType?.name ?? 'unknown'}): ${e.description}'),
         ))
         ..addJavaScriptChannel(
+          'LabelBridge',
+          onMessageReceived: (message) {
+            if (message.message != 'present' || !mounted) return;
+            setState(() => _hasModelLabels = true);
+            // Model (re)loaded: apply the current on/off choice to it.
+            if (!_showLabels) {
+              (isBefore ? _beforeController : _afterController)
+                  ?.runJavaScript('toggleModelLabels(false);');
+            }
+          },
+        )
+        ..addJavaScriptChannel(
           'StatusBridge',
           onMessageReceived: (message) => _setPanelStatus(isBefore, message.message),
         )
@@ -478,8 +500,11 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
 </head>
 <body>
   <div id="stage">
+    <!-- Transparent poster: stops Android WebView drawing its own large grey
+         play placeholder behind our blue play button. -->
     <video id="vid"
       src="http://127.0.0.1:$port/video.mp4"
+      poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
       loop
       muted
       playsinline
@@ -679,9 +704,47 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
         "Taking longer than expected. You can wait, or re-download.");
     }, 30000);
 
+    // -- Baked-in GLB labels (EN_Label / EN_LabelBg materials) --
+    // Same approach as the single viewer: fade the label materials to
+    // transparent to hide every label at once. Fully guarded.
+    var LABEL_MATERIALS = ['EN_Label', 'EN_LabelBg'];
+    var _labelOrigAlpha = {};
+    function setupModelLabels() {
+      try {
+        if (!mv || !mv.model) return;
+        var found = false;
+        LABEL_MATERIALS.forEach(function(name) {
+          var m = mv.model.getMaterialByName(name);
+          if (m && m.pbrMetallicRoughness) {
+            found = true;
+            var f = m.pbrMetallicRoughness.baseColorFactor;
+            _labelOrigAlpha[name] = (f && f.length === 4) ? f[3] : 1.0;
+          }
+        });
+        if (found && window.LabelBridge) LabelBridge.postMessage('present');
+      } catch (e) {}
+    }
+    function toggleModelLabels(visible) {
+      try {
+        if (!mv || !mv.model) return;
+        LABEL_MATERIALS.forEach(function(name) {
+          var m = mv.model.getMaterialByName(name);
+          if (!m || !m.pbrMetallicRoughness) return;
+          if (m.setAlphaMode) m.setAlphaMode('BLEND');
+          var f = m.pbrMetallicRoughness.baseColorFactor.slice();
+          var orig = _labelOrigAlpha[name];
+          if (orig === undefined) orig = (name === 'EN_LabelBg') ? 0.7 : 1.0;
+          f[3] = visible ? orig : 0;
+          m.pbrMetallicRoughness.setBaseColorFactor(f);
+        });
+      } catch (e) {}
+    }
+    window.toggleModelLabels = toggleModelLabels;
+
     mv.addEventListener('load', function() {
       modelLoaded = true;
       status('loaded');
+      setTimeout(setupModelLabels, 300);
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
       document.getElementById('loading').style.display = 'none';
       document.getElementById('errorCard').style.display = 'none';
@@ -952,14 +1015,15 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         actions: [
-          IconButton(
-            icon: Icon(
-              _showLabels ? Icons.label : Icons.label_off_outlined,
-              color: _showLabels ? Colors.green : null,
+          if (_hasModelLabels)
+            IconButton(
+              icon: Icon(
+                _showLabels ? Icons.label : Icons.label_off_outlined,
+                color: _showLabels ? Colors.green : null,
+              ),
+              tooltip: _showLabels ? 'Hide labels' : 'Show labels',
+              onPressed: _toggleModelLabels,
             ),
-            tooltip: _showLabels ? 'Hide annotations' : 'Show annotations',
-            onPressed: () => setState(() => _showLabels = !_showLabels),
-          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Re-download model',
@@ -1093,7 +1157,7 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
               // Auto-rotate toggle
               IconButton(
                 icon: Icon(
-                  _autoRotate ? Icons.sync : Icons.sync_disabled,
+                  Icons.threesixty,
                   color: _autoRotate ? Colors.green : null,
                 ),
                 tooltip: _autoRotate ? 'Stop rotation' : 'Auto rotate',
@@ -1460,9 +1524,9 @@ class _ModelBeforeAfterScreenState extends State<ModelBeforeAfterScreen> {
             child: IgnorePointer(child: ViewerStatusChip(text: _panelStatus[isBefore]!)),
           ),
 
-        // Model Label
-        if (_showLabels)
-          Positioned(
+        // Panel caption (e.g. FRONT VIEW / SIDE VIEW) - always shown so it's
+        // clear which panel is which.
+        Positioned(
             top: 12,
             left: 12,
             right: 12,
