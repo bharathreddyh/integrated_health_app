@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'model_3d_service.dart';
+import '../config/model_3d_config.dart';
 
 /// A model entry from the remote Firestore catalog.
 class RemoteModelEntry {
@@ -96,6 +97,8 @@ class RemoteModelEntry {
     systemId: categoryId,
     url: downloadUrl,
     sizeBytes: sizeBytes,
+    // Videos must be cached as .mp4 or the viewer won't find them.
+    fileExtension: downloadUrl.split('?').first.toLowerCase().endsWith('.mp4') ? 'mp4' : 'glb',
   );
 
   String get formattedSize {
@@ -154,6 +157,52 @@ class ModelCatalogService {
         .toList();
 
     return newModels;
+  }
+
+  /// Models the app's own catalog (Model3DConfig) uses that are not yet
+  /// downloaded on this device and that the user hasn't already been offered.
+  /// Drives the "New 3D Models" prompt (with minimize / background download)
+  /// from the in-app model list instead of the stale Firestore catalog, so it
+  /// appears on first install and again whenever new models ship in the app.
+  Future<List<RemoteModelEntry>> checkForNewLocalModels() async {
+    final prefs = await SharedPreferences.getInstance();
+    final seenIds = {
+      ...(prefs.getStringList(_prefKnownModelIds) ?? const <String>[]),
+      ...(prefs.getStringList(_prefDismissedModelIds) ?? const <String>[]),
+    };
+
+    // File names actually used by model cards (incl. comparison + video files),
+    // mapped to the subcategory shown in the prompt.
+    final used = <String, String>{};
+    for (final cat in Model3DConfig.categories) {
+      for (final m in cat.models) {
+        for (final f in [m.modelFileName, m.beforeModelFileName, m.afterModelFileName, m.videoFileName]) {
+          if (f != null && f.isNotEmpty) used.putIfAbsent(f, () => m.subcategory ?? cat.name);
+        }
+      }
+    }
+
+    final service = Model3DService.instance;
+    final out = <RemoteModelEntry>[];
+    final added = <String>{};
+    for (final a in Model3DService.allAssets) {
+      if (!used.containsKey(a.id) || seenIds.contains(a.id) || !added.add(a.id)) continue;
+      if (await service.isCached(a.id, ext: a.fileExtension)) continue;
+      out.add(RemoteModelEntry(
+        id: a.id,
+        name: a.name,
+        categoryId: a.systemId,
+        subcategory: used[a.id] ?? '',
+        description: '',
+        modelFileName: a.id,
+        downloadUrl: a.url,
+        sizeBytes: a.sizeBytes,
+        tags: const [],
+        isAnatomy: false,
+        addedAt: DateTime.now(),
+      ));
+    }
+    return out;
   }
 
   /// Mark models as "known" (user has seen the prompt).

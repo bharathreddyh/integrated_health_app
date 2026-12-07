@@ -32,9 +32,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadNextFact();
-    // Disabled: the "new/updated models" prompt reads the stale Firestore
-    // catalog and popped up "54 new models". The catalog is now fully in-app.
-    // _checkForNewModels();
+    // Offer not-yet-downloaded models (minimize = keep downloading in the
+    // background). Uses the in-app catalog, not the stale Firestore one.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForNewModels());
   }
 
   /// Time-of-day greeting, no name.
@@ -81,14 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final catalog = ModelCatalogService.instance;
 
-      // Check for updated models first (user already has these, but they changed)
-      final updatedModels = await catalog.checkForUpdatedModels();
-      if (updatedModels.isNotEmpty && mounted) {
-        await UpdatedModelsDialog.show(context, updatedModels);
-      }
+      // Don't stack a second prompt over a download that's already running.
+      if (BackgroundDownloadManager.instance.isDownloading) return;
 
-      // Then check for brand new models
-      final newModels = await catalog.checkForNewModels();
+      // Models used by the app that aren't downloaded yet and haven't been
+      // offered before (first install, or new models added in an update).
+      final newModels = await catalog.checkForNewLocalModels();
       if (newModels.isNotEmpty && mounted) {
         NewModelsDialog.show(context, newModels);
       }

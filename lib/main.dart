@@ -251,14 +251,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 
   Future<void> _checkStatus() async {
-    // Show the model download screen on first launch after install. It offers
-    // "Skip for Now" and marks setup done when finished or skipped, so it only
-    // appears once; skipped models still download on demand when opened.
-    final setupDone = await Model3DService.isSetupDone();
+    // No full-screen setup step: on first launch the home screen shows the
+    // "New 3D Models" popup instead (download now, minimize to keep downloading
+    // in the background, or later). Models also download on demand when opened.
+    await Model3DService.markSetupDone();
     final loggedIn = await UserService.isLoggedIn();
     if (mounted) {
       setState(() {
-        _setupDone = setupDone;
+        _setupDone = true;
         _isLoggedIn = loggedIn;
       });
     }
