@@ -306,8 +306,11 @@ function rebuild() {
     const c = { x: f.x, y: f.y };
     displacePoint(c, fields, i);
     const s = (f.cm * MODEL_M_PER_REAL_CM) / templates[f.type].widthM;
-    g.scale.setScalar(s);
-    g.position.set(c.x, c.y, 0.0004);
+    // Shapes keep the source models' depth: cut face on the uterus cut plane,
+    // dome going back into the wall. Limit depth scaling so a big fibroid's
+    // dome stays inside the ~1 cm thick half-uterus and its bulge stays low.
+    g.scale.set(s, s, Math.min(s, 1.3));
+    g.position.set(c.x, c.y, 0);
     setHighlight(g, f.id === selectedId);
   });
   for (const [id, g] of fibroidMeshes) {
