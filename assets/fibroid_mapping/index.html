@@ -90,13 +90,16 @@ controls.maxPolarAngle = Math.PI - 0.5;
 controls.update();
 
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  // Size to the canvas's own box (it fills the window in the app, but may sit
+  // beside a panel when embedded elsewhere).
+  const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / Math.max(h, 1);
   camera.updateProjectionMatrix();
   requestRender();
 }
 window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 
 let renderQueued = false;
 function requestRender() {
