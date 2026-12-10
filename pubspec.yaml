@@ -92,6 +92,11 @@ flutter:
     - assets/icons/anatomy/
     - assets/draco/
     - assets/model-viewer/
+    - assets/fibroid_mapping/
+    - assets/three/
+    - assets/three/addons/loaders/
+    - assets/three/addons/controls/
+    - assets/three/addons/utils/
     - assets/images/thyroid/anatomy/
     - assets/images/model_thumbnails/
 

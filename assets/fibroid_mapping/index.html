@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Fibroid Mapping</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0A1628;
+    font-family: sans-serif; -webkit-tap-highlight-color: transparent; touch-action: none; }
+  #c { display: block; width: 100%; height: 100%; }
+  .orient { position: absolute; top: 50%; transform: translateY(-50%); color: #64748B;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px; pointer-events: none; }
+  #orientR { left: 10px; } #orientL { right: 10px; }
+  #hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    color: #CBD5E1; background: rgba(20,30,56,0.85); border: 1px solid #334155;
+    padding: 7px 14px; border-radius: 18px; font-size: 13px; pointer-events: none;
+    transition: opacity .3s; white-space: nowrap; }
+</style>
+<!-- three.js is bundled in the app and served locally (no internet needed). -->
+<script type="importmap">
+{ "imports": { "three": "./three/three.module.js", "three/addons/": "./three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="orient" id="orientR">R</div>
+<div class="orient" id="orientL">L</div>
+<div id="hint">Tap the uterus to place a fibroid</div>
+<script>
+  // Report errors before the module even loads.
+  function post(obj) {
+    try { window.MapBridge.postMessage(JSON.stringify(obj)); }
+    catch (e) { try { console.log('MapBridge', JSON.stringify(obj)); } catch (_) {} }
+  }
+  window.addEventListener('error', function (e) {
+    post({ event: 'error', message: String(e.message || (e.target && (e.target.src || e.target.href)) || 'unknown') });
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    post({ event: 'error', message: String(e.reason && e.reason.message ? e.reason.message : e.reason) });
+  });
+  post({ event: 'status', text: 'Starting 3D engine...' });
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+// The model uterus is ~5.1 cm long; a typical adult uterus is ~7.5 cm. Fibroid
+// sizes are entered in real cm and scaled by this so they look proportionate.
+const MODEL_M_PER_REAL_CM = 0.051 / 7.5;
+const CERVIX_Y = 0.014;          // below this (model metres) is the cervix
+const MAX_ABS_X = 0.022;         // ignore taps on tubes/ovaries beyond this
+const TYPES = {
+  submucosal: { figo: 'FIGO 0-2', push: 1.0 },
+  intramural: { figo: 'FIGO 3-4', push: 1.0 },
+  subserosal: { figo: 'FIGO 5-7', push: 0.35 },
+  cervical:   { figo: 'FIGO 8',   push: 1.0 },
+};
+const DEFAULT_VIEW = { pos: new THREE.Vector3(0, 0.028, 0.15), target: new THREE.Vector3(0, 0.028, 0) };
+
+// ---------------------------------------------------------------------------
+// Renderer / scene
+// ---------------------------------------------------------------------------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0A1628);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(0.05, 0.1, 0.2);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 10);
+camera.position.copy(DEFAULT_VIEW.pos);
+const controls = new OrbitControls(camera, canvas);
+controls.target.copy(DEFAULT_VIEW.target);
+controls.enableDamping = true;
+controls.minDistance = 0.05;
+controls.maxDistance = 0.35;
+controls.minAzimuthAngle = -1.2;  // it's a half (cut) section; don't spin round to the back
+controls.maxAzimuthAngle = 1.2;
+controls.minPolarAngle = 0.5;
+controls.maxPolarAngle = Math.PI - 0.5;
+controls.update();
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / Math.max(h, 1);
+  camera.updateProjectionMatrix();
+  requestRender();
+}
+window.addEventListener('resize', resize);
+
+let renderQueued = false;
+function requestRender() {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    if (controls.update()) requestRender(); // keep going while damping settles
+    renderer.render(scene, camera);
+  });
+}
+controls.addEventListener('change', requestRender);
+
+// ---------------------------------------------------------------------------
+// Load models
+// ---------------------------------------------------------------------------
+const draco = new DRACOLoader();
+draco.setDecoderPath('./draco/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(draco);
+const load = (url) => new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej));
+
+let base;                 // uterus scene
+const layers = [];        // {mesh, orig: Float32Array, origNormal: Float32Array}
+const labelNodes = [];
+const templates = {};     // type -> {group, widthM}
+const rimSamples = [];    // outer-surface points on the cut face, for near-edge taps
+
+function prepareBase(scene0) {
+  scene0.updateMatrixWorld(true);
+  const meshes = [];
+  scene0.traverse((o) => {
+    if (o.name && o.name.startsWith('EN_')) { labelNodes.push(o); o.visible = false; }
+    else if (o.isMesh) meshes.push(o);
+  });
+  // Bake world transforms into geometry so displacement happens in one space.
+  for (const m of meshes) {
+    m.geometry = m.geometry.clone();
+    m.geometry.applyMatrix4(m.matrixWorld);
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    if (m.parent !== scene0) scene0.attach(m);
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    m.updateMatrix();
+    if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    layers.push({
+      mesh: m,
+      orig: m.geometry.attributes.position.array.slice(),
+      origNormal: m.geometry.attributes.normal.array.slice(),
+    });
+    if (m.name === 'outer') {
+      const p = m.geometry.attributes.position.array;
+      for (let i = 0; i < p.length; i += 3 * 7) { // sample every 7th vertex
+        if (p[i + 2] > -0.0006) rimSamples.push(p[i], p[i + 1]);
+      }
+    }
+  }
+  scene0.updateMatrixWorld(true);
+}
+
+async function init() {
+  post({ event: 'status', text: 'Loading uterus model...' });
+  const [b, t] = await Promise.all([load('./models/uterus_base.glb'), load('./models/fibroid_templates.glb')]);
+  base = b;
+  prepareBase(base);
+  scene.add(base);
+  for (const type of Object.keys(TYPES)) {
+    const g = t.getObjectByName('FIB_' + type);
+    if (!g) throw new Error('Missing fibroid shape: ' + type);
+    const box = new THREE.Box3().setFromObject(g);
+    const size = box.getSize(new THREE.Vector3());
+    templates[type] = { group: g, widthM: Math.max(size.x, size.y) };
+  }
+  resize();
+  post({ event: 'ready' });
+  emitState();
+}
+
+// ---------------------------------------------------------------------------
+// Fibroid state
+// ---------------------------------------------------------------------------
+// Each fibroid: {id, type, cm, x, y} where x/y are in the ORIGINAL (undeformed)
+// model space on the cut plane. Meshes are rebuilt from this on every change.
+let fibroids = [];
+let nextId = 1;
+let selectedId = null;
+const history = [];
+let newType = 'auto';
+let newSizeCm = 2.0;
+let showLabels = false;
+const fibroidMeshes = new Map(); // id -> Group
+
+function snapshotState() { return JSON.stringify({ fibroids, nextId }); }
+function pushHistory() {
+  history.push(snapshotState());
+  if (history.length > 60) history.shift();
+}
+
+function regionOf(f) {
+  if (f.y < CERVIX_Y) return 'Cervix';
+  let v;
+  if (f.y > 0.042) v = 'Fundal';
+  else if (f.y > 0.032) v = 'Upper body';
+  else if (f.y > 0.022) v = 'Mid body';
+  else v = 'Lower segment';
+  // Coronal view seen from the front: patient's RIGHT is on the viewer's LEFT.
+  let side = 'midline';
+  if (f.x < -0.004) side = 'right';
+  else if (f.x > 0.004) side = 'left';
+  return v + ', ' + side;
+}
+
+function emitState() {
+  post({
+    event: 'state',
+    selected: selectedId,
+    canUndo: history.length > 0,
+    raw: snapshotState(),
+    fibroids: fibroids.map((f, i) => ({
+      id: f.id, n: i + 1, type: f.type, cm: Math.round(f.cm * 10) / 10,
+      figo: TYPES[f.type].figo, region: regionOf(f),
+    })),
+  });
+  document.getElementById('hint').style.opacity = fibroids.length ? '0' : '1';
+}
+
+// ---------------------------------------------------------------------------
+// Wall expansion: each fibroid pushes the uterus outward in the cut plane with
+// a smooth, monotonic (fold-free) Gaussian fall-off. All layers get the same
+// field so serosa, myometrium and endometrium stay aligned.
+// ---------------------------------------------------------------------------
+function fieldsFor(list) {
+  return list.map((f) => {
+    const radiusM = (f.cm * MODEL_M_PER_REAL_CM) / 2;
+    const rad = 1.1 * radiusM * TYPES[f.type].push;
+    // s >= 0.86*rad keeps the mapping fold-free; 1.0*rad keeps the push local.
+    return { x: f.x, y: f.y, rad, s: 1.0 * Math.max(rad, 1e-6), lockCervix: f.type !== 'cervical' };
+  });
+}
+function smoothstep(a, b, v) { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+// Displace a point (in place) by every field except index `skip`. Pushes are
+// SUMMED from the original position, so tissue between two fibroids is pushed
+// both ways and stays compressed instead of being torn open.
+function displacePoint(p, fields, skip) {
+  let ox = 0, oy = 0;
+  for (let k = 0; k < fields.length; k++) {
+    if (k === skip) continue;
+    const F = fields[k];
+    if (F.rad <= 0) continue;
+    const dx = p.x - F.x, dy = p.y - F.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1e-7) continue;
+    let push = F.rad * Math.exp(-(d / F.s) * (d / F.s));
+    if (F.lockCervix) push *= smoothstep(CERVIX_Y - 0.004, CERVIX_Y + 0.006, p.y);
+    ox += (dx / d) * push;
+    oy += (dy / d) * push;
+  }
+  p.x += ox; p.y += oy;
+}
+
+function rebuild() {
+  if (!base) return;
+  const fields = fieldsFor(fibroids);
+  const p = { x: 0, y: 0 };
+  for (const L of layers) {
+    const pos = L.mesh.geometry.attributes.position;
+    const arr = pos.array;
+    arr.set(L.orig);
+    if (fields.length) {
+      for (let i = 0; i < arr.length; i += 3) {
+        p.x = arr[i]; p.y = arr[i + 1];
+        displacePoint(p, fields, -1);
+        arr[i] = p.x; arr[i + 1] = p.y;
+      }
+      pos.needsUpdate = true;
+      L.mesh.geometry.computeVertexNormals();
+    } else {
+      pos.needsUpdate = true;
+      L.mesh.geometry.attributes.normal.array.set(L.origNormal);
+      L.mesh.geometry.attributes.normal.needsUpdate = true;
+    }
+    L.mesh.geometry.computeBoundingSphere();
+    L.mesh.geometry.computeBoundingBox();
+  }
+  // Fibroid meshes: place each where the OTHER fibroids' fields moved its centre.
+  const keep = new Set();
+  fibroids.forEach((f, i) => {
+    keep.add(f.id);
+    let g = fibroidMeshes.get(f.id);
+    if (!g || g.userData.type !== f.type) {
+      if (g) scene.remove(g);
+      g = templates[f.type].group.clone(true);
+      g.traverse((o) => {
+        if (o.isMesh) {
+          o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
+          o.userData.fibroidId = f.id;
+        }
+      });
+      g.userData.type = f.type;
+      g.userData.fibroidId = f.id;
+      fibroidMeshes.set(f.id, g);
+      scene.add(g);
+    }
+    const c = { x: f.x, y: f.y };
+    displacePoint(c, fields, i);
+    const s = (f.cm * MODEL_M_PER_REAL_CM) / templates[f.type].widthM;
+    g.scale.setScalar(s);
+    g.position.set(c.x, c.y, 0.0004);
+    setHighlight(g, f.id === selectedId);
+  });
+  for (const [id, g] of fibroidMeshes) {
+    if (!keep.has(id)) { scene.remove(g); fibroidMeshes.delete(id); }
+  }
+  requestRender();
+}
+
+let rebuildQueued = false;
+function queueRebuild() {
+  if (rebuildQueued) return;
+  rebuildQueued = true;
+  requestAnimationFrame(() => { rebuildQueued = false; rebuild(); });
+}
+
+function setHighlight(g, on) {
+  g.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+      if (m.emissive) { m.emissive.set(on ? 0x2563EB : 0x000000); m.emissiveIntensity = on ? 0.35 : 1.0; }
+    }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Picking
+// ---------------------------------------------------------------------------
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.0004);
+
+function setRay(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+}
+function pickFibroid() {
+  const objs = [];
+  for (const g of fibroidMeshes.values()) g.traverse((o) => { if (o.isMesh) objs.push(o); });
+  const hit = raycaster.intersectObjects(objs, false)[0];
+  return hit ? hit.object.userData.fibroidId : null;
+}
+function pickUterus() {
+  const hit = raycaster.intersectObjects(layers.map((L) => L.mesh), false)[0];
+  return hit || null;
+}
+// Map a point in the CURRENT (deformed) scene back to original model space by
+// inverting the displacement numerically (a few fixed-point iterations).
+function toOriginal(px, py) {
+  const fields = fieldsFor(fibroids);
+  let x = px, y = py;
+  for (let it = 0; it < 8; it++) {
+    const q = { x, y };
+    displacePoint(q, fields, -1);
+    x += px - q.x; y += py - q.y;
+  }
+  return { x, y };
+}
+
+function detectType(layerName, y) {
+  if (y < CERVIX_Y) return 'cervical';
+  if (layerName === 'inner') return 'submucosal';
+  if (layerName === 'outer') return 'subserosal';
+  return 'intramural';
+}
+
+function addFibroidAt(x, y, type) {
+  pushHistory();
+  const f = { id: nextId++, type, cm: newSizeCm, x, y };
+  fibroids.push(f);
+  selectedId = f.id;
+  rebuild();
+  emitState();
+}
+
+function handleTap(clientX, clientY) {
+  setRay(clientX, clientY);
+  const fid = pickFibroid();
+  if (fid !== null) { selectedId = fid; rebuild(); emitState(); return; }
+
+  const hit = pickUterus();
+  if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) {
+    const o = toOriginal(hit.point.x, hit.point.y);
+    const type = newType === 'auto' ? detectType(hit.object.name, o.y) : newType;
+    addFibroidAt(o.x, o.y, type);
+    return;
+  }
+  // Just outside the outline: place a subserosal fibroid attached to the rim.
+  const pt = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
+    const o = toOriginal(pt.x, pt.y);
+    let best = -1, bestD = 0.006 * 0.006;
+    for (let i = 0; i < rimSamples.length; i += 2) {
+      const dx = rimSamples[i] - o.x, dy = rimSamples[i + 1] - o.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD) { bestD = d2; best = i; }
+    }
+    if (best >= 0 && o.y >= CERVIX_Y) {
+      const rx = rimSamples[best], ry = rimSamples[best + 1];
+      const r = (newSizeCm * MODEL_M_PER_REAL_CM) / 2;
+      const dx = o.x - rx, dy = o.y - ry, d = Math.hypot(dx, dy) || 1;
+      const off = Math.min(d, r * 0.6);           // overlap the rim so it stays attached
+      addFibroidAt(rx + (dx / d) * off, ry + (dy / d) * off, newType === 'auto' ? 'subserosal' : newType);
+      return;
+    }
+  }
+  if (selectedId !== null) { selectedId = null; rebuild(); emitState(); }
+}
+
+// Tap vs drag: short, still presses are taps; dragging a fibroid moves it;
+// anything else goes to the orbit controls.
+let down = null;
+canvas.addEventListener('pointerdown', (e) => {
+  setRay(e.clientX, e.clientY);
+  const fid = base ? pickFibroid() : null;
+  down = { x: e.clientX, y: e.clientY, t: performance.now(), fid, dragging: false, pushed: false };
+  if (fid !== null) controls.enabled = false; // finger is on a fibroid: move it, don't orbit
+}, true);
+canvas.addEventListener('pointermove', (e) => {
+  if (!down || down.fid === null) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  if (!down.dragging && moved > 6) {
+    down.dragging = true;
+    if (!down.pushed) { pushHistory(); down.pushed = true; }
+    selectedId = down.fid;
+  }
+  if (down.dragging) {
+    setRay(e.clientX, e.clientY);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(cutPlane, pt)) {
+      const f = fibroids.find((x) => x.id === down.fid);
+      if (f) {
+        const others = fibroids.filter((x) => x.id !== f.id);
+        const fields = fieldsFor(others);
+        let x = pt.x, y = pt.y;
+        for (let it = 0; it < 8; it++) { const q = { x, y }; displacePoint(q, fields, -1); x += pt.x - q.x; y += pt.y - q.y; }
+        f.x = Math.max(-MAX_ABS_X, Math.min(MAX_ABS_X, x));
+        f.y = Math.max(0.004, Math.min(0.052, y));
+        queueRebuild();
+      }
+    }
+  }
+}, true);
+function endPointer(e) {
+  if (!down) return;
+  const d = down; down = null;
+  controls.enabled = true;
+  if (d.dragging) { emitState(); return; }
+  const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+  if (moved < 8 && performance.now() - d.t < 500 && base) handleTap(e.clientX, e.clientY);
+}
+canvas.addEventListener('pointerup', endPointer, true);
+canvas.addEventListener('pointercancel', () => { down = null; controls.enabled = true; }, true);
+
+// ---------------------------------------------------------------------------
+// API for the Flutter screen (called via runJavaScript)
+// ---------------------------------------------------------------------------
+let lastSizeEdit = { id: null, t: 0 };
+window.FM = {
+  setNewType(t) { newType = (t === 'auto' || TYPES[t]) ? t : 'auto'; },
+  setNewSize(cm) { newSizeCm = Math.max(0.3, Math.min(12, Number(cm) || 2)); },
+  setSelectedSize(cm) {
+    const f = fibroids.find((x) => x.id === selectedId);
+    if (!f) return;
+    const now = performance.now();
+    if (lastSizeEdit.id !== f.id || now - lastSizeEdit.t > 1500) pushHistory();
+    lastSizeEdit = { id: f.id, t: now };
+    f.cm = Math.max(0.3, Math.min(12, Number(cm) || f.cm));
+    queueRebuild();
+    emitState();
+  },
+  setSelectedType(t) {
+    const f = fibroids.find((x) => x.id === selectedId);
+    if (!f || !TYPES[t] || f.type === t) return;
+    pushHistory(); f.type = t; rebuild(); emitState();
+  },
+  select(id) { selectedId = (id === null || id === undefined) ? null : Number(id); rebuild(); emitState(); },
+  deleteSelected() {
+    if (selectedId === null) return;
+    pushHistory();
+    fibroids = fibroids.filter((x) => x.id !== selectedId);
+    selectedId = null; rebuild(); emitState();
+  },
+  undo() {
+    const s = history.pop();
+    if (!s) return;
+    const st = JSON.parse(s);
+    fibroids = st.fibroids; nextId = st.nextId;
+    if (!fibroids.some((x) => x.id === selectedId)) selectedId = null;
+    rebuild(); emitState();
+  },
+  clearAll() {
+    if (!fibroids.length) return;
+    pushHistory(); fibroids = []; selectedId = null; rebuild(); emitState();
+  },
+  setLabels(on) { showLabels = !!on; for (const n of labelNodes) n.visible = showLabels; requestRender(); },
+  resetView() { camera.position.copy(DEFAULT_VIEW.pos); controls.target.copy(DEFAULT_VIEW.target); controls.update(); requestRender(); },
+  snapshot() {
+    const prev = selectedId;
+    if (prev !== null) { selectedId = null; rebuild(); }
+    renderer.render(scene, camera);
+    const data = renderer.domElement.toDataURL('image/png');
+    if (prev !== null) { selectedId = prev; rebuild(); }
+    post({ event: 'snapshot', data: data.substring(data.indexOf(',') + 1) });
+  },
+  getState() { return snapshotState(); },
+  // Screen position of a fibroid as drawn (used by automated tests).
+  _fibroidScreen(id) {
+    const g = fibroidMeshes.get(Number(id)); if (!g) return null;
+    const v = g.position.clone().project(camera); const r = canvas.getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+  },
+  // Screen position of a model point on the cut plane (used by automated tests).
+  _project(x, y) {
+    const v = new THREE.Vector3(x, y, 0.0004).project(camera);
+    const r = canvas.getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+  },
+  loadState(json) {
+    try {
+      const st = JSON.parse(json);
+      fibroids = (st.fibroids || []).filter((f) => TYPES[f.type]);
+      nextId = st.nextId || (fibroids.reduce((m, f) => Math.max(m, f.id), 0) + 1);
+      selectedId = null; history.length = 0; rebuild(); emitState();
+    } catch (e) { post({ event: 'error', message: 'Could not load map: ' + e.message }); }
+  },
+};
+
+init().catch((e) => post({ event: 'error', message: 'Could not start fibroid mapping: ' + (e && e.message ? e.message : e) }));
+</script>
+</body>
+</html>

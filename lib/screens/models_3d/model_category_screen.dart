@@ -11,6 +11,7 @@ import '../../services/model_catalog_service.dart';
 import '../model_viewer_screen.dart';
 import 'model_compare_screen.dart';
 import 'model_before_after_screen.dart';
+import '../fibroid_mapping/fibroid_mapping_screen.dart';
 
 class ModelCategoryScreen extends StatefulWidget {
   final Model3DCategory category;
@@ -556,6 +557,17 @@ class _ModelCategoryScreenState extends State<ModelCategoryScreen> {
                         color: Colors.grey.shade500,
                       ),
                     ),
+                    if (subcategory == 'Fibroids') ...[
+                      const Spacer(),
+                      FilledButton.tonalIcon(
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const FibroidMappingScreen()),
+                        ),
+                        icon: const Icon(Icons.add_circle_outline, size: 18),
+                        label: const Text('Fibroid Mapping'),
+                      ),
+                    ],
                   ],
                 ),
               ),
