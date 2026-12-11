@@ -230,15 +230,30 @@ function emitState() {
 // a smooth, monotonic (fold-free) Gaussian fall-off. All layers get the same
 // field so serosa, myometrium and endometrium stay aligned.
 // ---------------------------------------------------------------------------
+// Each fibroid of radius R makes room by pushing the surrounding tissue out by
+// `push`. Tissue that started within rt = Rc - push of the centre is spread
+// over the disc under the fibroid (hidden by it), and tissue outside rt is
+// pushed out with a smooth fall-off. So no displaced tissue piles up around
+// the fibroid as a thick ring; nearby myometrium is only gently compressed.
+// Rc is a little inside the fibroid's edge so the seam stays covered.
 function fieldsFor(list) {
   return list.map((f) => {
-    const radiusM = (f.cm * MODEL_M_PER_REAL_CM) / 2;
-    const rad = 1.1 * radiusM * TYPES[f.type].push;
-    // s >= 0.86*rad keeps the mapping fold-free; 1.0*rad keeps the push local.
-    return { x: f.x, y: f.y, rad, s: 1.0 * Math.max(rad, 1e-6), lockCervix: f.type !== 'cervical' };
+    const R = (f.cm * MODEL_M_PER_REAL_CM) / 2;
+    const Rc = 0.92 * R;
+    const push = 0.6 * Rc * TYPES[f.type].push;
+    const rt = Math.max(Rc - push, 1e-6);
+    // s >= 0.86*push keeps the outer mapping fold-free.
+    return { x: f.x, y: f.y, Rc, rt, push, s: 1.5 * Math.max(push, 1e-6), lockCervix: f.type !== 'cervical' };
   });
 }
 function smoothstep(a, b, v) { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+// Displacement magnitude for a point at distance d from a fibroid's centre.
+function pushAt(F, d) {
+  if (d <= F.rt) return d * (F.Rc / F.rt - 1);          // spread under the fibroid
+  const u = (d - F.rt) / F.s;
+  return F.push * Math.exp(-u * u);                      // push the surroundings out
+}
 
 // Displace a point (in place) by every field except index `skip`. Pushes are
 // SUMMED from the original position, so tissue between two fibroids is pushed
@@ -248,11 +263,11 @@ function displacePoint(p, fields, skip) {
   for (let k = 0; k < fields.length; k++) {
     if (k === skip) continue;
     const F = fields[k];
-    if (F.rad <= 0) continue;
+    if (F.push <= 0) continue;
     const dx = p.x - F.x, dy = p.y - F.y;
     const d = Math.hypot(dx, dy);
     if (d < 1e-7) continue;
-    let push = F.rad * Math.exp(-(d / F.s) * (d / F.s));
+    let push = pushAt(F, d);
     if (F.lockCervix) push *= smoothstep(CERVIX_Y - 0.004, CERVIX_Y + 0.006, p.y);
     ox += (dx / d) * push;
     oy += (dy / d) * push;
