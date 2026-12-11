@@ -127,6 +127,9 @@ const layers = [];        // {mesh, orig: Float32Array, origNormal: Float32Array
 const labelNodes = [];
 const templates = {};     // type -> {group, widthM}
 const rimSamples = [];    // outer-surface points on the cut face, for near-edge taps
+// Cut-face points of each layer (inner = cavity lining, mid = myometrium,
+// outer = serosal rim), used to snap a fibroid to where its type belongs.
+const layerSamples = { inner: [], mid: [], outer: [] };
 
 function prepareBase(scene0) {
   scene0.updateMatrixWorld(true);
@@ -149,6 +152,14 @@ function prepareBase(scene0) {
       orig: m.geometry.attributes.position.array.slice(),
       origNormal: m.geometry.attributes.normal.array.slice(),
     });
+    if (layerSamples[m.name]) {
+      const p = m.geometry.attributes.position.array;
+      let maxZ = -Infinity;
+      for (let i = 2; i < p.length; i += 3) if (p[i] > maxZ) maxZ = p[i];
+      for (let i = 0; i < p.length; i += 3 * 3) {
+        if (p[i + 2] > maxZ - 0.00035 && Math.abs(p[i]) <= MAX_ABS_X + 0.004) layerSamples[m.name].push(p[i], p[i + 1]);
+      }
+    }
     if (m.name === 'outer') {
       const p = m.geometry.attributes.position.array;
       for (let i = 0; i < p.length; i += 3 * 7) { // sample every 7th vertex
@@ -392,6 +403,52 @@ function detectType(layerName, y) {
   return 'intramural';
 }
 
+function nearestSample(name, x, y, ok) {
+  const a = layerSamples[name];
+  let best = null, bestD = Infinity;
+  for (let i = 0; i < a.length; i += 2) {
+    if (ok && !ok(a[i], a[i + 1])) continue;
+    const dx = a[i] - x, dy = a[i + 1] - y, d2 = dx * dx + dy * dy;
+    if (d2 < bestD) { bestD = d2; best = { x: a[i], y: a[i + 1], d2 }; }
+  }
+  return best;
+}
+function classify(x, y) {
+  let name = null, bestD = Infinity;
+  for (const n of Object.keys(layerSamples)) {
+    const s = nearestSample(n, x, y);
+    if (s && s.d2 < bestD) { bestD = s.d2; name = n; }
+  }
+  return name;
+}
+// Move a fibroid (original model space) to where its type belongs, nearest to
+// the tapped/dragged point: submucosal -> cavity lining, intramural -> wall,
+// subserosal -> outer surface (centre pushed outward so it protrudes),
+// cervical -> cervix.
+function snapToType(type, x, y, cm) {
+  const R = (cm * MODEL_M_PER_REAL_CM) / 2;
+  const body = (sx, sy) => sy >= CERVIX_Y + 0.002 && Math.abs(sx) <= 0.02;
+  let n = null;
+  if (type === 'submucosal') {
+    n = nearestSample('inner', x, y, (sx, sy) => sy >= CERVIX_Y + 0.003 && Math.abs(sx) <= 0.012);
+  } else if (type === 'intramural') {
+    if (y >= CERVIX_Y + 0.002 && classify(x, y) === 'mid') return { x, y };
+    n = nearestSample('mid', x, y, body);
+  } else if (type === 'subserosal') {
+    n = nearestSample('outer', x, y, body);
+    if (n) {
+      const dx = n.x, dy = n.y - 0.03, d = Math.hypot(dx, dy) || 1; // outward from the body centre
+      return { x: n.x + (dx / d) * 0.45 * R, y: n.y + (dy / d) * 0.45 * R };
+    }
+  } else if (type === 'cervical') {
+    if (y < CERVIX_Y - 0.002 && classify(x, y) !== 'outer') return { x, y };
+    const ok = (sx, sy) => sy < CERVIX_Y - 0.002 && Math.abs(sx) <= 0.005; // keep it within the narrow cervix
+    const a = nearestSample('inner', x, y, ok), b = nearestSample('mid', x, y, ok);
+    n = (a && b) ? (a.d2 <= b.d2 ? a : b) : (a || b);
+  }
+  return n ? { x: n.x, y: n.y } : { x, y };
+}
+
 function addFibroidAt(x, y, type) {
   pushHistory();
   const f = { id: nextId++, type, cm: newSizeCm, x, y };
@@ -407,6 +464,24 @@ function handleTap(clientX, clientY) {
   if (fid !== null) { selectedId = fid; rebuild(); emitState(); return; }
 
   const hit = pickUterus();
+  // An explicit type decides WHERE the fibroid goes: snap from the tap to the
+  // nearest spot of the right layer (taps just outside the outline count too).
+  if (newType !== 'auto') {
+    let o = null;
+    const pt = new THREE.Vector3();
+    if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) o = toOriginal(hit.point.x, hit.point.y);
+    else if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
+      const q = toOriginal(pt.x, pt.y);
+      if (nearestSample('outer', q.x, q.y) && nearestSample('outer', q.x, q.y).d2 < 0.006 * 0.006) o = q;
+    }
+    if (o) {
+      const t = snapToType(newType, o.x, o.y, newSizeCm);
+      addFibroidAt(t.x, t.y, newType);
+      return;
+    }
+    if (selectedId !== null) { selectedId = null; rebuild(); emitState(); }
+    return;
+  }
   if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) {
     const o = toOriginal(hit.point.x, hit.point.y);
     const type = newType === 'auto' ? detectType(hit.object.name, o.y) : newType;
@@ -473,7 +548,13 @@ function endPointer(e) {
   if (!down) return;
   const d = down; down = null;
   controls.enabled = true;
-  if (d.dragging) { emitState(); return; }
+  if (d.dragging) {
+    // Keep the fibroid where its type belongs after a move.
+    const f = fibroids.find((x) => x.id === d.fid);
+    if (f) { const t = snapToType(f.type, f.x, f.y, f.cm); f.x = t.x; f.y = t.y; rebuild(); }
+    emitState();
+    return;
+  }
   const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
   if (moved < 8 && performance.now() - d.t < 500 && base) handleTap(e.clientX, e.clientY);
 }
@@ -500,7 +581,9 @@ window.FM = {
   setSelectedType(t) {
     const f = fibroids.find((x) => x.id === selectedId);
     if (!f || !TYPES[t] || f.type === t) return;
-    pushHistory(); f.type = t; rebuild(); emitState();
+    pushHistory(); f.type = t;
+    const p = snapToType(t, f.x, f.y, f.cm); f.x = p.x; f.y = p.y;  // move to where the new type belongs
+    rebuild(); emitState();
   },
   select(id) { selectedId = (id === null || id === undefined) ? null : Number(id); rebuild(); emitState(); },
   deleteSelected() {
@@ -532,6 +615,8 @@ window.FM = {
     post({ event: 'snapshot', data: data.substring(data.indexOf(',') + 1) });
   },
   getState() { return snapshotState(); },
+  _classify(x, y) { return classify(x, y); },
+  _counts() { return Object.fromEntries(Object.entries(layerSamples).map(([k, v]) => [k, v.length / 2])); },
   // Screen position of a fibroid as drawn (used by automated tests).
   _fibroidScreen(id) {
     const g = fibroidMeshes.get(Number(id)); if (!g) return null;
