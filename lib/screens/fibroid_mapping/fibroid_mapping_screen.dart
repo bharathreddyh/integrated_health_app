@@ -197,6 +197,16 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
           await prefs.setString(_prefKeyLastMap, rawState);
         }
         break;
+      case 'notice':
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(msg['text'] as String? ?? ''),
+            backgroundColor: const Color(0xFFB45309),
+            duration: const Duration(seconds: 3),
+          ));
+        }
+        break;
       case 'snapshot':
         await _saveSnapshot(msg['data'] as String? ?? '');
         break;

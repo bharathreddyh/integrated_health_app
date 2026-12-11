@@ -59,7 +59,7 @@ const TYPES = {
   submucosal: { figo: 'FIGO 0-2', push: 1.0 },
   intramural: { figo: 'FIGO 3-4', push: 1.0 },
   subserosal: { figo: 'FIGO 5-7', push: 0.35 },
-  cervical:   { figo: 'FIGO 8',   push: 1.0 },
+  cervical:   { figo: 'FIGO 8',   push: 0.8 },
 };
 const DEFAULT_VIEW = { pos: new THREE.Vector3(0, 0.028, 0.15), target: new THREE.Vector3(0, 0.028, 0) };
 
@@ -126,7 +126,6 @@ let base;                 // uterus scene
 const layers = [];        // {mesh, orig: Float32Array, origNormal: Float32Array}
 const labelNodes = [];
 const templates = {};     // type -> {group, widthM}
-const rimSamples = [];    // outer-surface points on the cut face, for near-edge taps
 // Cut-face points of each layer (inner = cavity lining, mid = myometrium,
 // outer = serosal rim), used to snap a fibroid to where its type belongs.
 const layerSamples = { inner: [], mid: [], outer: [] };
@@ -158,12 +157,6 @@ function prepareBase(scene0) {
       for (let i = 2; i < p.length; i += 3) if (p[i] > maxZ) maxZ = p[i];
       for (let i = 0; i < p.length; i += 3 * 3) {
         if (p[i + 2] > maxZ - 0.00035 && Math.abs(p[i]) <= MAX_ABS_X + 0.004) layerSamples[m.name].push(p[i], p[i + 1]);
-      }
-    }
-    if (m.name === 'outer') {
-      const p = m.geometry.attributes.position.array;
-      for (let i = 0; i < p.length; i += 3 * 7) { // sample every 7th vertex
-        if (p[i + 2] > -0.0006) rimSamples.push(p[i], p[i + 1]);
       }
     }
   }
@@ -421,32 +414,60 @@ function classify(x, y) {
   }
   return name;
 }
-// Move a fibroid (original model space) to where its type belongs, nearest to
-// the tapped/dragged point: submucosal -> cavity lining, intramural -> wall,
-// subserosal -> outer surface (centre pushed outward so it protrudes),
-// cervical -> cervix.
-function snapToType(type, x, y, cm) {
-  const R = (cm * MODEL_M_PER_REAL_CM) / 2;
-  const body = (sx, sy) => sy >= CERVIX_Y + 0.002 && Math.abs(sx) <= 0.02;
-  let n = null;
-  if (type === 'submucosal') {
-    n = nearestSample('inner', x, y, (sx, sy) => sy >= CERVIX_Y + 0.003 && Math.abs(sx) <= 0.012);
-  } else if (type === 'intramural') {
-    if (y >= CERVIX_Y + 0.002 && classify(x, y) === 'mid') return { x, y };
-    n = nearestSample('mid', x, y, body);
-  } else if (type === 'subserosal') {
-    n = nearestSample('outer', x, y, body);
-    if (n) {
-      const dx = n.x, dy = n.y - 0.03, d = Math.hypot(dx, dy) || 1; // outward from the body centre
-      return { x: n.x + (dx / d) * 0.45 * R, y: n.y + (dy / d) * 0.45 * R };
-    }
-  } else if (type === 'cervical') {
-    if (y < CERVIX_Y - 0.002 && classify(x, y) !== 'outer') return { x, y };
-    const ok = (sx, sy) => sy < CERVIX_Y - 0.002 && Math.abs(sx) <= 0.005; // keep it within the narrow cervix
-    const a = nearestSample('inner', x, y, ok), b = nearestSample('mid', x, y, ok);
-    n = (a && b) ? (a.d2 <= b.d2 ? a : b) : (a || b);
+// Radius of a fibroid in model metres.
+function modelR(cm) { return (cm * MODEL_M_PER_REAL_CM) / 2; }
+// True if a fibroid of `cm` at (x, y) doesn't overlap any other fibroid
+// (they may just touch). Positions are in original model space.
+function isFree(x, y, cm, skipId) {
+  const R = modelR(cm);
+  for (const f of fibroids) {
+    if (f.id === skipId) continue;
+    if (Math.hypot(f.x - x, f.y - y) < 0.85 * (R + modelR(f.cm))) return false;
   }
-  return n ? { x: n.x, y: n.y } : { x, y };
+  return true;
+}
+function notice(text) { post({ event: 'notice', text }); }
+
+// Where a fibroid of this type belongs, nearest to (x, y) and not overlapping
+// other fibroids: submucosal -> cavity lining, intramural -> myometrium,
+// subserosal -> outer surface (centre pushed outward so it protrudes),
+// cervical -> cervix. Returns null if there is no free spot.
+function snapToType(type, x, y, cm, skipId) {
+  const R = modelR(cm);
+  const free = (cx, cy) => isFree(cx, cy, cm, skipId);
+  const body = (sx, sy) => sy >= CERVIX_Y + 0.002 && Math.abs(sx) <= 0.02;
+  let layers2 = [], ok = null, toCentre = (sx, sy) => ({ x: sx, y: sy });
+  if (type === 'submucosal') {
+    layers2 = ['inner']; ok = (sx, sy) => sy >= CERVIX_Y + 0.003 && Math.abs(sx) <= 0.012;
+  } else if (type === 'intramural') {
+    if (y >= CERVIX_Y + 0.002 && classify(x, y) === 'mid' && free(x, y)) return { x, y };
+    layers2 = ['mid']; ok = body;
+  } else if (type === 'subserosal') {
+    layers2 = ['outer']; ok = body;
+    toCentre = (sx, sy) => {
+      const dx = sx, dy = sy - 0.03, d = Math.hypot(dx, dy) || 1; // outward from the body centre
+      return { x: sx + (dx / d) * 0.45 * R, y: sy + (dy / d) * 0.45 * R };
+    };
+  } else if (type === 'cervical') {
+    if (y < CERVIX_Y - 0.002 && Math.abs(x) <= 0.005 && classify(x, y) !== 'outer' && free(x, y)) return { x, y };
+    layers2 = ['inner', 'mid']; ok = (sx, sy) => sy < CERVIX_Y - 0.002 && Math.abs(sx) <= 0.005; // within the narrow cervix
+  }
+  let best = null, bestD = Infinity;
+  for (const name of layers2) {
+    const arr = layerSamples[name];
+    for (let i = 0; i < arr.length; i += 2) {
+      const sx = arr[i], sy = arr[i + 1];
+      if (ok && !ok(sx, sy)) continue;
+      const c = toCentre(sx, sy);
+      const d2 = (c.x - x) * (c.x - x) + (c.y - y) * (c.y - y);
+      if (d2 < bestD && free(c.x, c.y)) { bestD = d2; best = c; }
+    }
+  }
+  return best;
+}
+
+function noRoom(type, cm) {
+  notice('No room for another ' + cm.toFixed(1) + ' cm ' + type + ' fibroid there. Try a smaller size or another spot.');
 }
 
 function addFibroidAt(x, y, type) {
@@ -463,51 +484,27 @@ function handleTap(clientX, clientY) {
   const fid = pickFibroid();
   if (fid !== null) { selectedId = fid; rebuild(); emitState(); return; }
 
+  // Where was tapped (original model space), and on which layer?
   const hit = pickUterus();
-  // An explicit type decides WHERE the fibroid goes: snap from the tap to the
-  // nearest spot of the right layer (taps just outside the outline count too).
-  if (newType !== 'auto') {
-    let o = null;
-    const pt = new THREE.Vector3();
-    if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) o = toOriginal(hit.point.x, hit.point.y);
-    else if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
-      const q = toOriginal(pt.x, pt.y);
-      if (nearestSample('outer', q.x, q.y) && nearestSample('outer', q.x, q.y).d2 < 0.006 * 0.006) o = q;
-    }
-    if (o) {
-      const t = snapToType(newType, o.x, o.y, newSizeCm);
-      addFibroidAt(t.x, t.y, newType);
-      return;
-    }
-    if (selectedId !== null) { selectedId = null; rebuild(); emitState(); }
-    return;
-  }
+  let o = null, layer = null;
   if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) {
-    const o = toOriginal(hit.point.x, hit.point.y);
-    const type = newType === 'auto' ? detectType(hit.object.name, o.y) : newType;
-    addFibroidAt(o.x, o.y, type);
-    return;
-  }
-  // Just outside the outline: place a subserosal fibroid attached to the rim.
-  const pt = new THREE.Vector3();
-  if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
-    const o = toOriginal(pt.x, pt.y);
-    let best = -1, bestD = 0.006 * 0.006;
-    for (let i = 0; i < rimSamples.length; i += 2) {
-      const dx = rimSamples[i] - o.x, dy = rimSamples[i + 1] - o.y;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < bestD) { bestD = d2; best = i; }
-    }
-    if (best >= 0 && o.y >= CERVIX_Y) {
-      const rx = rimSamples[best], ry = rimSamples[best + 1];
-      const r = (newSizeCm * MODEL_M_PER_REAL_CM) / 2;
-      const dx = o.x - rx, dy = o.y - ry, d = Math.hypot(dx, dy) || 1;
-      const off = Math.min(d, r * 0.6);           // overlap the rim so it stays attached
-      addFibroidAt(rx + (dx / d) * off, ry + (dy / d) * off, newType === 'auto' ? 'subserosal' : newType);
-      return;
+    o = toOriginal(hit.point.x, hit.point.y); layer = hit.object.name;
+  } else {
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
+      const q = toOriginal(pt.x, pt.y);
+      const rim = nearestSample('outer', q.x, q.y);
+      if (rim && rim.d2 < 0.006 * 0.006 && q.y >= CERVIX_Y) { o = q; layer = 'outside'; }
     }
   }
-  if (selectedId !== null) { selectedId = null; rebuild(); emitState(); }
+  if (!o) { if (selectedId !== null) { selectedId = null; rebuild(); emitState(); } return; }
+
+  // Auto: the tapped layer picks the type. Explicit type: it decides the place.
+  const type = newType !== 'auto' ? newType
+    : (layer === 'outside' ? 'subserosal' : detectType(layer, o.y));
+  const t = snapToType(type, o.x, o.y, newSizeCm, null);
+  if (!t) { noRoom(type, newSizeCm); return; }
+  addFibroidAt(t.x, t.y, type);
 }
 
 // Tap vs drag: short, still presses are taps; dragging a fibroid moves it;
@@ -526,6 +523,8 @@ canvas.addEventListener('pointermove', (e) => {
     down.dragging = true;
     if (!down.pushed) { pushHistory(); down.pushed = true; }
     selectedId = down.fid;
+    const f0 = fibroids.find((x) => x.id === down.fid);
+    if (f0) down.start = { x: f0.x, y: f0.y };
   }
   if (down.dragging) {
     setRay(e.clientX, e.clientY);
@@ -551,7 +550,12 @@ function endPointer(e) {
   if (d.dragging) {
     // Keep the fibroid where its type belongs after a move.
     const f = fibroids.find((x) => x.id === d.fid);
-    if (f) { const t = snapToType(f.type, f.x, f.y, f.cm); f.x = t.x; f.y = t.y; rebuild(); }
+    if (f) {
+      const t = snapToType(f.type, f.x, f.y, f.cm, f.id);
+      if (t) { f.x = t.x; f.y = t.y; }
+      else if (d.start) { f.x = d.start.x; f.y = d.start.y; noRoom(f.type, f.cm); }
+      rebuild();
+    }
     emitState();
     return;
   }
@@ -581,8 +585,9 @@ window.FM = {
   setSelectedType(t) {
     const f = fibroids.find((x) => x.id === selectedId);
     if (!f || !TYPES[t] || f.type === t) return;
-    pushHistory(); f.type = t;
-    const p = snapToType(t, f.x, f.y, f.cm); f.x = p.x; f.y = p.y;  // move to where the new type belongs
+    const p = snapToType(t, f.x, f.y, f.cm, f.id);  // move to where the new type belongs
+    if (!p) { noRoom(t, f.cm); return; }
+    pushHistory(); f.type = t; f.x = p.x; f.y = p.y;
     rebuild(); emitState();
   },
   select(id) { selectedId = (id === null || id === undefined) ? null : Number(id); rebuild(); emitState(); },
