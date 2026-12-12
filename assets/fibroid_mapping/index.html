@@ -53,15 +53,64 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // The model uterus is ~5.1 cm long; a typical adult uterus is ~7.5 cm. Fibroid
 // sizes are entered in real cm and scaled by this so they look proportionate.
 const MODEL_M_PER_REAL_CM = 0.051 / 7.5;
-const CERVIX_Y = 0.014;          // below this (model metres) is the cervix
-const MAX_ABS_X = 0.022;         // ignore taps on tubes/ovaries beyond this
+let CERVIX_Y = 0.014;            // below this (model metres) is the cervix; set per view
 const TYPES = {
   submucosal: { figo: 'FIGO 0-2', push: 1.0 },
   intramural: { figo: 'FIGO 3-4', push: 1.0 },
   subserosal: { figo: 'FIGO 5-7', push: 0.35 },
   cervical:   { figo: 'FIGO 8',   push: 0.8 },
 };
-const DEFAULT_VIEW = { pos: new THREE.Vector3(0, 0.028, 0.15), target: new THREE.Vector3(0, 0.028, 0) };
+// Two independent maps: a coronal (front) section and a mid-sagittal (side)
+// section. Each has its own base model, fibroids, undo history and camera.
+function vertical(f) {
+  if (f.y < CERVIX_Y) return null;
+  if (f.y > 0.042) return 'Fundal';
+  if (f.y > 0.032) return 'Upper body';
+  if (f.y > 0.022) return 'Mid body';
+  return 'Lower segment';
+}
+const VIEWS = {
+  front: {
+    file: './models/uterus_base.glb', cervixY: 0.014, xMin: -0.022, xMax: 0.022,
+    roleOf: (n) => (n === 'inner' || n === 'mid' || n === 'outer') ? n : 'body',
+    submucosalOk: (sx) => Math.abs(sx) <= 0.012,   // not the tubes' lumens
+    bodyOk: (sx) => Math.abs(sx) <= 0.02,
+    cervixOk: (sx) => Math.abs(sx) <= 0.005,
+    centreX: () => 0,
+    cam: { pos: [0, 0.028, 0.15], target: [0, 0.028, 0] },
+    orient: ['R', 'L'],
+    hint: 'Tap the uterus to place a fibroid',
+    region(f) {
+      const v = vertical(f); if (!v) return 'Cervix';
+      // Coronal view seen from the front: patient's RIGHT is on the viewer's LEFT.
+      const side = f.x < -0.004 ? 'right' : f.x > 0.004 ? 'left' : 'midline';
+      return v + ', ' + side;
+    },
+  },
+  side: {
+    file: './models/uterus_side_base.glb', cervixY: 0.015, xMin: -0.028, xMax: 0.009,
+    roleOf: (n) => /Endometrium|Cavity/.test(n) ? 'inner' : /Myometrium/.test(n) ? 'mid'
+      : /^SGX_Serosa/.test(n) ? 'outer' : 'body',
+    submucosalOk: () => true,
+    bodyOk: (sx) => sx >= -0.028 && sx <= 0.009,
+    cervixOk: (sx, sy) => Math.abs(sx - cavX(sy)) <= 0.004,
+    centreX: (y) => cavX(y),
+    cam: { pos: [-0.009, 0.028, 0.15], target: [-0.009, 0.028, 0] },
+    orient: ['A', 'P'],
+    hint: 'Side view: tap the uterus to place a fibroid',
+    region(f) {
+      const v = vertical(f); if (!v) return 'Cervix';
+      // Mid-sagittal section: anterior on the viewer's LEFT, posterior on the RIGHT.
+      const c = cavX(f.y);
+      const wall = f.x < c - 0.002 ? 'anterior wall' : f.x > c + 0.002 ? 'posterior wall' : 'midline';
+      return v + ', ' + wall;
+    },
+  },
+};
+let view = 'front';
+let cfg = VIEWS.front;
+const inX = (x, margin = 0) => x >= cfg.xMin - margin && x <= cfg.xMax + margin;
+const clampX = (x) => Math.max(cfg.xMin, Math.min(cfg.xMax, x));
 
 // ---------------------------------------------------------------------------
 // Renderer / scene
@@ -77,9 +126,9 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.0);
 sun.position.set(0.05, 0.1, 0.2);
 scene.add(sun);
 const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 10);
-camera.position.copy(DEFAULT_VIEW.pos);
+camera.position.set(...VIEWS.front.cam.pos);
 const controls = new OrbitControls(camera, canvas);
-controls.target.copy(DEFAULT_VIEW.target);
+controls.target.set(...VIEWS.front.cam.target);
 controls.enableDamping = true;
 controls.minDistance = 0.05;
 controls.maxDistance = 0.35;
@@ -123,12 +172,13 @@ loader.setDRACOLoader(draco);
 const load = (url) => new Promise((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej));
 
 let base;                 // uterus scene
-const layers = [];        // {mesh, orig: Float32Array, origNormal: Float32Array}
-const labelNodes = [];
+let layers = [];          // {mesh, role, orig: Float32Array, origNormal: Float32Array}
+let labelNodes = [];
 const templates = {};     // type -> {group, widthM}
 // Cut-face points of each layer (inner = cavity lining, mid = myometrium,
 // outer = serosal rim), used to snap a fibroid to where its type belongs.
-const layerSamples = { inner: [], mid: [], outer: [] };
+let layerSamples = { inner: [], mid: [], outer: [] };
+let cavTable = null;      // side view: cavity centre x for each mm of height
 
 function prepareBase(scene0) {
   scene0.updateMatrixWorld(true);
@@ -146,26 +196,51 @@ function prepareBase(scene0) {
     m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
     m.updateMatrix();
     if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
+    const role = cfg.roleOf(m.name);
     layers.push({
       mesh: m,
+      role,
       orig: m.geometry.attributes.position.array.slice(),
       origNormal: m.geometry.attributes.normal.array.slice(),
     });
-    if (layerSamples[m.name]) {
+    if (layerSamples[role]) {
       const p = m.geometry.attributes.position.array;
       let maxZ = -Infinity;
       for (let i = 2; i < p.length; i += 3) if (p[i] > maxZ) maxZ = p[i];
       for (let i = 0; i < p.length; i += 3 * 3) {
-        if (p[i + 2] > maxZ - 0.00035 && Math.abs(p[i]) <= MAX_ABS_X + 0.004) layerSamples[m.name].push(p[i], p[i + 1]);
+        if (p[i + 2] > maxZ - 0.00035 && inX(p[i], 0.004)) layerSamples[role].push(p[i], p[i + 1]);
       }
     }
   }
   scene0.updateMatrixWorld(true);
+  buildCavTable();
+}
+
+// Cavity centre-line (x) at each mm of height, from the cavity-lining samples.
+// The side view's uterus is tilted, so "anterior/posterior" and the cervix are
+// judged relative to this line rather than to x = 0.
+function buildCavTable() {
+  const sum = new Float64Array(70), n = new Uint32Array(70);
+  const a = layerSamples.inner;
+  for (let i = 0; i < a.length; i += 2) {
+    const k = Math.round(a[i + 1] * 1000);
+    if (k >= 0 && k < 70) { sum[k] += a[i]; n[k]++; }
+  }
+  cavTable = new Float64Array(70);
+  let last = null;
+  for (let k = 0; k < 70; k++) { if (n[k]) last = sum[k] / n[k]; cavTable[k] = last === null ? NaN : last; }
+  let next = null;
+  for (let k = 69; k >= 0; k--) { if (!isNaN(cavTable[k])) next = cavTable[k]; else cavTable[k] = next === null ? 0 : next; }
+}
+function cavX(y) {
+  if (!cavTable) return 0;
+  return cavTable[Math.max(0, Math.min(69, Math.round(y * 1000)))];
 }
 
 async function init() {
   post({ event: 'status', text: 'Loading uterus model...' });
-  const [b, t] = await Promise.all([load('./models/uterus_base.glb'), load('./models/fibroid_templates.glb')]);
+  applyCfg('front');
+  const [b, t] = await Promise.all([load(cfg.file), load('./models/fibroid_templates.glb')]);
   base = b;
   prepareBase(base);
   scene.add(base);
@@ -189,11 +264,11 @@ async function init() {
 let fibroids = [];
 let nextId = 1;
 let selectedId = null;
-const history = [];
+let history = [];
 let newType = 'auto';
 let newSizeCm = 2.0;
 let showLabels = false;
-const fibroidMeshes = new Map(); // id -> Group
+let fibroidMeshes = new Map(); // id -> Group (current view)
 
 function snapshotState() { return JSON.stringify({ fibroids, nextId }); }
 function pushHistory() {
@@ -201,26 +276,16 @@ function pushHistory() {
   if (history.length > 60) history.shift();
 }
 
-function regionOf(f) {
-  if (f.y < CERVIX_Y) return 'Cervix';
-  let v;
-  if (f.y > 0.042) v = 'Fundal';
-  else if (f.y > 0.032) v = 'Upper body';
-  else if (f.y > 0.022) v = 'Mid body';
-  else v = 'Lower segment';
-  // Coronal view seen from the front: patient's RIGHT is on the viewer's LEFT.
-  let side = 'midline';
-  if (f.x < -0.004) side = 'right';
-  else if (f.x > 0.004) side = 'left';
-  return v + ', ' + side;
-}
+function regionOf(f) { return cfg.region(f); }
 
 function emitState() {
   post({
     event: 'state',
     selected: selectedId,
     canUndo: history.length > 0,
-    raw: snapshotState(),
+    raw: allState(),
+    view,
+    counts: { front: countFor('front'), side: countFor('side') },
     fibroids: fibroids.map((f, i) => ({
       id: f.id, n: i + 1, type: f.type, cm: Math.round(f.cm * 10) / 10,
       figo: TYPES[f.type].figo, region: regionOf(f),
@@ -435,22 +500,23 @@ function notice(text) { post({ event: 'notice', text }); }
 function snapToType(type, x, y, cm, skipId) {
   const R = modelR(cm);
   const free = (cx, cy) => isFree(cx, cy, cm, skipId);
-  const body = (sx, sy) => sy >= CERVIX_Y + 0.002 && Math.abs(sx) <= 0.02;
+  const body = (sx, sy) => sy >= CERVIX_Y + 0.002 && cfg.bodyOk(sx);
   let layers2 = [], ok = null, toCentre = (sx, sy) => ({ x: sx, y: sy });
   if (type === 'submucosal') {
-    layers2 = ['inner']; ok = (sx, sy) => sy >= CERVIX_Y + 0.003 && Math.abs(sx) <= 0.012;
+    layers2 = ['inner']; ok = (sx, sy) => sy >= CERVIX_Y + 0.003 && cfg.submucosalOk(sx);
   } else if (type === 'intramural') {
     if (y >= CERVIX_Y + 0.002 && classify(x, y) === 'mid' && free(x, y)) return { x, y };
     layers2 = ['mid']; ok = body;
   } else if (type === 'subserosal') {
     layers2 = ['outer']; ok = body;
     toCentre = (sx, sy) => {
-      const dx = sx, dy = sy - 0.03, d = Math.hypot(dx, dy) || 1; // outward from the body centre
+      const cy = Math.max(0.018, Math.min(0.034, sy));          // outward from the body's centre line
+      const dx = sx - cfg.centreX(cy), dy = sy - cy, d = Math.hypot(dx, dy) || 1;
       return { x: sx + (dx / d) * 0.45 * R, y: sy + (dy / d) * 0.45 * R };
     };
   } else if (type === 'cervical') {
-    if (y < CERVIX_Y - 0.002 && Math.abs(x) <= 0.005 && classify(x, y) !== 'outer' && free(x, y)) return { x, y };
-    layers2 = ['inner', 'mid']; ok = (sx, sy) => sy < CERVIX_Y - 0.002 && Math.abs(sx) <= 0.005; // within the narrow cervix
+    if (y < CERVIX_Y - 0.002 && cfg.cervixOk(x, y) && classify(x, y) !== 'outer' && free(x, y)) return { x, y };
+    layers2 = ['inner', 'mid']; ok = (sx, sy) => sy < CERVIX_Y - 0.002 && cfg.cervixOk(sx, sy); // within the narrow cervix
   }
   let best = null, bestD = Infinity;
   for (const name of layers2) {
@@ -487,11 +553,13 @@ function handleTap(clientX, clientY) {
   // Where was tapped (original model space), and on which layer?
   const hit = pickUterus();
   let o = null, layer = null;
-  if (hit && Math.abs(hit.point.x) <= MAX_ABS_X) {
-    o = toOriginal(hit.point.x, hit.point.y); layer = hit.object.name;
+  if (hit && inX(hit.point.x)) {
+    o = toOriginal(hit.point.x, hit.point.y);
+    layer = cfg.roleOf(hit.object.name);
+    if (layer === 'body') layer = 'outer';
   } else {
     const pt = new THREE.Vector3();
-    if (raycaster.ray.intersectPlane(cutPlane, pt) && Math.abs(pt.x) <= MAX_ABS_X + 0.006) {
+    if (raycaster.ray.intersectPlane(cutPlane, pt) && inX(pt.x, 0.006)) {
       const q = toOriginal(pt.x, pt.y);
       const rim = nearestSample('outer', q.x, q.y);
       if (rim && rim.d2 < 0.006 * 0.006 && q.y >= CERVIX_Y) { o = q; layer = 'outside'; }
@@ -536,7 +604,7 @@ canvas.addEventListener('pointermove', (e) => {
         const fields = fieldsFor(others);
         let x = pt.x, y = pt.y;
         for (let it = 0; it < 8; it++) { const q = { x, y }; displacePoint(q, fields, -1); x += pt.x - q.x; y += pt.y - q.y; }
-        f.x = Math.max(-MAX_ABS_X, Math.min(MAX_ABS_X, x));
+        f.x = clampX(x);
         f.y = Math.max(0.004, Math.min(0.052, y));
         queueRebuild();
       }
@@ -564,6 +632,83 @@ function endPointer(e) {
 }
 canvas.addEventListener('pointerup', endPointer, true);
 canvas.addEventListener('pointercancel', () => { down = null; controls.enabled = true; }, true);
+
+// ---------------------------------------------------------------------------
+// Views: save the current view's state, restore (or first load) the other.
+// ---------------------------------------------------------------------------
+const stores = {};
+function freshStore() {
+  return { base: null, layers: [], labelNodes: [], layerSamples: { inner: [], mid: [], outer: [] }, cavTable: null,
+    fibroids: [], nextId: 1, selectedId: null, history: [], meshes: new Map(), cam: null };
+}
+function captureStore() {
+  return { base, layers, labelNodes, layerSamples, cavTable, fibroids, nextId, selectedId, history,
+    meshes: fibroidMeshes, cam: { pos: camera.position.clone(), target: controls.target.clone() } };
+}
+function applyStore(st) {
+  base = st.base; layers = st.layers; labelNodes = st.labelNodes; layerSamples = st.layerSamples;
+  cavTable = st.cavTable; fibroids = st.fibroids; nextId = st.nextId; selectedId = st.selectedId;
+  history = st.history; fibroidMeshes = st.meshes;
+}
+function applyCfg(name) {
+  view = name; cfg = VIEWS[name]; CERVIX_Y = cfg.cervixY;
+  document.getElementById('orientR').textContent = cfg.orient[0];
+  document.getElementById('orientL').textContent = cfg.orient[1];
+  document.getElementById('hint').textContent = cfg.hint;
+}
+function setCamera(cam) {
+  if (cam) { camera.position.copy(cam.pos); controls.target.copy(cam.target); }
+  else { camera.position.set(...cfg.cam.pos); controls.target.set(...cfg.cam.target); }
+  controls.update();
+}
+function countFor(name) {
+  if (name === view) return fibroids.length;
+  return stores[name] ? stores[name].fibroids.length : 0;
+}
+function viewData(name) {
+  if (name === view) return { fibroids, nextId };
+  const st = stores[name];
+  return st ? { fibroids: st.fibroids, nextId: st.nextId } : { fibroids: [], nextId: 1 };
+}
+function allState() { return JSON.stringify({ v: 2, front: viewData('front'), side: viewData('side') }); }
+
+let switching = false;
+async function setView(name) {
+  if (name === view || !VIEWS[name] || switching || !base) return;
+  switching = true;
+  try {
+    stores[view] = captureStore();
+    scene.remove(base);
+    for (const g of fibroidMeshes.values()) scene.remove(g);
+    selectedId = null;
+    applyCfg(name);
+    let st = stores[name];
+    if (!st || !st.base) {
+      post({ event: 'status', text: 'Loading side view...' });
+      const pending = st || freshStore();
+      applyStore({ ...freshStore(), fibroids: pending.fibroids, nextId: pending.nextId });
+      const b = await load(cfg.file);
+      base = b;
+      prepareBase(base);
+      stores[name] = captureStore();
+      setCamera(null);
+    } else {
+      applyStore(st);
+      setCamera(st.cam);
+    }
+    scene.add(base);
+    for (const g of fibroidMeshes.values()) scene.add(g);
+    for (const n of labelNodes) n.visible = showLabels;
+    selectedId = null;
+    rebuild();
+    emitState();
+    post({ event: 'viewReady', view });
+  } catch (e) {
+    post({ event: 'error', message: 'Could not open the ' + name + ' view: ' + (e && e.message ? e.message : e) });
+  } finally {
+    switching = false;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // API for the Flutter screen (called via runJavaScript)
@@ -610,7 +755,8 @@ window.FM = {
     pushHistory(); fibroids = []; selectedId = null; rebuild(); emitState();
   },
   setLabels(on) { showLabels = !!on; for (const n of labelNodes) n.visible = showLabels; requestRender(); },
-  resetView() { camera.position.copy(DEFAULT_VIEW.pos); controls.target.copy(DEFAULT_VIEW.target); controls.update(); requestRender(); },
+  resetView() { setCamera(null); requestRender(); },
+  setView(name) { setView(name); },
   snapshot() {
     const prev = selectedId;
     if (prev !== null) { selectedId = null; rebuild(); }
@@ -621,6 +767,8 @@ window.FM = {
   },
   getState() { return snapshotState(); },
   _classify(x, y) { return classify(x, y); },
+  _cavX(y) { return cavX(y); },
+  _view() { return view; },
   _counts() { return Object.fromEntries(Object.entries(layerSamples).map(([k, v]) => [k, v.length / 2])); },
   // Screen position of a fibroid as drawn (used by automated tests).
   _fibroidScreen(id) {
@@ -637,9 +785,19 @@ window.FM = {
   loadState(json) {
     try {
       const st = JSON.parse(json);
-      fibroids = (st.fibroids || []).filter((f) => TYPES[f.type]);
-      nextId = st.nextId || (fibroids.reduce((m, f) => Math.max(m, f.id), 0) + 1);
-      selectedId = null; history.length = 0; rebuild(); emitState();
+      // v2 holds both views; older saves are a single front-view map.
+      const data = st.v === 2 ? { front: st.front, side: st.side } : { front: st, side: null };
+      for (const name of ['front', 'side']) {
+        const d = data[name] || { fibroids: [], nextId: 1 };
+        const list = (d.fibroids || []).filter((f) => TYPES[f.type]);
+        const nid = d.nextId || (list.reduce((m, f) => Math.max(m, f.id), 0) + 1);
+        if (name === view) { fibroids = list; nextId = nid; selectedId = null; history = []; }
+        else {
+          const prev = stores[name] || freshStore();
+          stores[name] = { ...prev, fibroids: list, nextId: nid, selectedId: null, history: [] };
+        }
+      }
+      rebuild(); emitState();
     } catch (e) { post({ event: 'error', message: 'Could not load map: ' + e.message }); }
   },
 };

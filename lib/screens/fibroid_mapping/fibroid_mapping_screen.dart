@@ -62,6 +62,11 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
   double? _selSizeDraft; // slider value while the user is dragging it
   bool _showLabels = false;
 
+  // 'front' (coronal) or 'side' (mid-sagittal); each view has its own map.
+  String _view = 'front';
+  Map<String, int> _counts = const {'front': 0, 'side': 0};
+  bool _switching = false;
+
   @override
   void initState() {
     super.initState();
@@ -163,7 +168,15 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
     }
     switch (msg['event']) {
       case 'status':
-        if (!_ready) _setStatus(msg['text'] as String?);
+        _setStatus(msg['text'] as String?);
+        break;
+      case 'viewReady':
+        if (mounted) {
+          setState(() {
+            _switching = false;
+            _status = null;
+          });
+        }
         break;
       case 'error':
         _setStatus('Error: ${msg['message']}');
@@ -190,6 +203,14 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
           _fibroids = list;
           _selectedId = (msg['selected'] as num?)?.toInt();
           _canUndo = msg['canUndo'] == true;
+          if (msg['view'] is String) _view = msg['view'] as String;
+          final c = msg['counts'];
+          if (c is Map) {
+            _counts = {
+              'front': (c['front'] as num?)?.toInt() ?? 0,
+              'side': (c['side'] as num?)?.toInt() ?? 0,
+            };
+          }
         });
         final rawState = msg['raw'] as String?;
         if (rawState != null) {
@@ -253,7 +274,8 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
       final dir = Directory('$baseDir/annotations/gynaecology');
       if (!await dir.exists()) await dir.create(recursive: true);
       final ts = DateTime.now().millisecondsSinceEpoch;
-      await File('${dir.path}/Fibroid_map_$ts.png').writeAsBytes(bytes);
+      final viewName = _view == 'side' ? 'side' : 'front';
+      await File('${dir.path}/Fibroid_map_${viewName}_$ts.png').writeAsBytes(bytes);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Fibroid map saved (Saved images in Gynaecology models)'),
@@ -360,6 +382,8 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
+        _buildViewSwitch(),
+        const SizedBox(height: 16),
         _sectionTitle('Add fibroid'),
         const SizedBox(height: 8),
         Wrap(
@@ -391,18 +415,60 @@ class _FibroidMappingScreenState extends State<FibroidMappingScreen> {
           _buildSelectedCard(sel),
         ],
         const SizedBox(height: 16),
-        _sectionTitle('Fibroids (${_fibroids.length})'),
+        _sectionTitle('Fibroids, ${_view == 'side' ? 'side' : 'front'} view (${_fibroids.length})'),
         const SizedBox(height: 6),
         if (_fibroids.isEmpty)
           const Text('None placed yet.', style: TextStyle(color: Color(0xFF64748B), fontSize: 12.5))
         else
           for (final f in _fibroids) _fibroidRow(f),
         const SizedBox(height: 12),
-        const Text(
-          'Coronal section viewed from the front: R = patient\'s right. Sizes are shown on a 7.5 cm uterus.',
+        Text(
+          _view == 'side'
+              ? 'Mid-sagittal (side) section: A = anterior, P = posterior. Front and side are separate maps. Sizes are shown on a 7.5 cm uterus.'
+              : 'Coronal section viewed from the front: R = patient\'s right. Front and side are separate maps. Sizes are shown on a 7.5 cm uterus.',
           style: TextStyle(color: Color(0xFF64748B), fontSize: 11, height: 1.35),
         ),
       ],
+    );
+  }
+
+  Widget _buildViewSwitch() {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<String>(
+        segments: [
+          ButtonSegment(
+            value: 'front',
+            icon: const Icon(Icons.crop_portrait, size: 16),
+            label: Text('Front (${_counts['front'] ?? 0})'),
+          ),
+          ButtonSegment(
+            value: 'side',
+            icon: const Icon(Icons.flip, size: 16),
+            label: Text('Side (${_counts['side'] ?? 0})'),
+          ),
+        ],
+        selected: {_view},
+        showSelectedIcon: false,
+        style: SegmentedButton.styleFrom(
+          backgroundColor: _card,
+          foregroundColor: const Color(0xFFCBD5E1),
+          selectedBackgroundColor: const Color(0xFF2563EB),
+          selectedForegroundColor: Colors.white,
+          side: const BorderSide(color: _border),
+        ),
+        onSelectionChanged: (!_ready || _switching)
+            ? null
+            : (sel) {
+                final v = sel.first;
+                if (v == _view) return;
+                setState(() {
+                  _switching = true;
+                  _view = v;
+                });
+                _js("FM.setView('$v');");
+              },
+      ),
     );
   }
 
